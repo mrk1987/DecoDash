@@ -1,0 +1,23 @@
+[Unit]
+Description=Deco reachability metrics exporter
+After=network-online.target deco-monitor.timer
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=deco-monitor-view
+CapabilityBoundingSet=
+EnvironmentFile=/etc/deco-monitor/export.env
+ExecStart=/usr/bin/python3 -Es /usr/local/lib/deco-monitor-ui/deco_monitor_web.py export /run/deco-monitor-view/latest.json --bind ${DECO_METRICS_BIND} $DECO_METRICS_ALLOW
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/run/deco-monitor-view
+RestrictAddressFamilies=AF_UNIX AF_INET
+Restart=on-failure
+RestartSec=3s
+
+[Install]
+WantedBy=multi-user.target

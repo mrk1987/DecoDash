@@ -1,0 +1,6 @@
+# This repo ships Linux deploy scripts and config; they must be LF no
+# matter which platform's core.autocrlf the checkout or the export uses
+# (git archive from a Windows box with autocrlf=true produced CRLF
+# scripts once - dash rejected `set -eu\r`). text=auto normalizes
+# safely on commit (binaries untouched); eol=lf keeps checkouts LF.
+* text=auto eol=lf

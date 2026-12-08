@@ -1,0 +1,26 @@
+[Unit]
+Description=Collect privileged Deco telemetry
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=deco-monitor-view
+SupplementaryGroups=deco-monitor-view
+Environment=DECO_KEY=/etc/deco-privileged/deco_root_key
+Environment=DECO_KNOWN=/etc/deco-privileged/known_hosts.json
+Environment=DECO_ENV=/etc/deco-privileged/deco.env
+ExecStart=/usr/bin/python3 -Es /usr/local/lib/deco-privileged/tools/deco_privileged.py --nodes /etc/deco-monitor/nodes.json --output /var/lib/deco-monitor/privileged.json --timeout 70
+# A rebooted Deco comes back with a new host key and without the root key. This collector may
+# not write known_hosts, so it records an error for that node. Start the self-heal now instead
+# of waiting up to 5 minutes for deco-root-key.timer; the next run (60 s) reads the node again.
+ExecStartPost=-/bin/sh -c 'grep -q -i -E "known_hosts|host key" /var/lib/deco-monitor/privileged.json && systemctl start --no-block deco-root-key.service || true'
+TimeoutStartSec=120s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/deco-monitor
+ReadOnlyPaths=/etc/deco-privileged /etc/deco-monitor
+RestrictAddressFamilies=AF_UNIX AF_INET

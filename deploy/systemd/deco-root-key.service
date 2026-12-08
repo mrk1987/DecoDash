@@ -1,0 +1,21 @@
+[Unit]
+Description=Restore the Deco root key after a reboot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Environment=DECO_KEY=/etc/deco-privileged/deco_root_key
+Environment=DECO_KNOWN=/etc/deco-privileged/known_hosts.json
+Environment=DECO_ENV=/etc/deco-privileged/deco.env
+Environment=DECO_BACKUP=/var/lib/deco-privileged/backups
+ExecStart=/usr/bin/python3 -Es /usr/local/lib/deco-privileged/tools/deco_root_all.py --nodes /etc/deco-monitor/nodes.json --ensure --yes --repin
+TimeoutStartSec=180s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/etc/deco-privileged /var/lib/deco-privileged
+ReadOnlyPaths=/etc/deco-monitor
+RestrictAddressFamilies=AF_UNIX AF_INET

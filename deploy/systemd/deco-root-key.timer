@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the Deco root key every five minutes
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=5min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Sign in · DecoDash</title>
+  <link rel="icon" type="image/svg+xml" href="/brand/decodash-icon.svg">
+  <meta name="theme-color" content="#131416">
+  <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body class="sign-in-page">
+  <main class="sign-in">
+    <div class="brand"><img src="/brand/decodash-icon.svg" alt="" width="32" height="32"><span class="wordmark-text">Deco</span><span class="brand-product">Dash</span></div>
+    <h1>Sign in</h1>
+    <p>Enter the dashboard password to open the home mesh console.</p>
+    <form action="/login" method="post">
+      <label for="password">Dashboard password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <p hidden id="login-error" role="alert">That password didn’t match. Try again.</p>
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

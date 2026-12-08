@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.env
+*.sqlite
+*.sqlite-*
+*.pem
+*.key
+deco_root_key
+known_hosts.json
+/nodes.json
+/mesh.json
+/dashboard-login.json
+/latest.json
+/deco-history.csv
+/work/
+/planner/
+
+# Secrets: local-only, never committed (/.secrets convention)
+/.secrets/*
+!/.secrets/.gitkeep

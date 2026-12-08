@@ -1,0 +1,16 @@
+{
+  "size": [800, 500],
+  "outline": "M20 20H780V480H20Z",
+  "wall_material": "drywall",
+  "rooms": [
+    {"name": "Living room", "path": "M20 20H420V300H20Z"},
+    {"name": "Kitchen", "path": "M420 20H780V300H420Z"},
+    {"name": "Hall", "path": "M20 300H500V480H20Z"},
+    {"name": "Bedroom", "path": "M500 300H780V480H500Z"}
+  ],
+  "walls": [
+    "M420 20V120 M420 200V300",
+    {"path": "M20 300H200 M280 300H780", "material": "brick"},
+    "M500 300V360 M500 420V480"
+  ]
+}

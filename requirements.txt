@@ -1,0 +1,6 @@
+# The dashboard (deco_monitor*.py) and planner run on the Python 3 standard
+# library alone — no dependencies.
+#
+# Only the privileged collector and its deploy/install scripts need paramiko,
+# for the SSH transport to the Deco nodes and the collector host.
+paramiko>=3.0

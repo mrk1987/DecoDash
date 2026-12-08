@@ -1,0 +1,58 @@
+"""Tests for the log collector's datagram parser."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+
+import deco_log_collector as collector
+
+
+def test_parse_datagram_with_hostname():
+    record = collector.parse_datagram(
+        b"<29>Deco(9440a2b1c3d4) awn[3418]: lxdebug uci get meshmode=1",
+        "192.0.2.93")
+    assert record["src"] == "192.0.2.93"
+    assert record["host"] == "Deco(9440a2b1c3d4)"
+    assert record["msg"] == "awn[3418]: lxdebug uci get meshmode=1"
+    assert record["pri"] == 29
+    assert record["facility"] == 3
+    assert record["level"] == 5
+    assert record["level_name"] == "notice"
+
+
+def test_parse_datagram_without_hostname():
+    record = collector.parse_datagram(
+        b"<86>dropbear[123]: Exit before auth", "192.0.2.5")
+    assert record["src"] == "192.0.2.5"
+    assert record["host"] is None
+    assert record["msg"] == "dropbear[123]: Exit before auth"
+    assert record["facility"] == 10
+    assert record["level_name"] == "info"
+
+
+def test_parse_datagram_no_pri():
+    record = collector.parse_datagram(b"plain text message", "1.2.3.4")
+    assert record["pri"] is None
+    assert record["msg"] == "plain text message"
+
+
+def test_parse_datagram_hostname_with_spaces():
+    record = collector.parse_datagram(
+        b"<30>My Deco(9440a2b1c3d4) hello", "1.2.3.4")
+    assert record["host"] == "My Deco(9440a2b1c3d4)"
+    assert record["msg"] == "hello"
+
+
+def test_parse_datagram_dashed_mac():
+    # the vendor getfirm MAC format (measured 2026-12-08)
+    record = collector.parse_datagram(
+        b"<30>Deco(AA-BB-CC-DD-EE-FF) kernel: [ 5038.04] wlc_oce x",
+        "192.0.2.93")
+    assert record["host"] == "Deco(AA-BB-CC-DD-EE-FF)"
+    assert record["msg"] == "kernel: [ 5038.04] wlc_oce x"
+
+
+def test_safe_name():
+    assert collector.safe_name("192.0.2.93") == "192.0.2.93"
+    assert collector.safe_name("fe80::1") == "fe80::1"
+    assert "/" not in collector.safe_name("a/b c")

@@ -1,0 +1,20 @@
+[Unit]
+Description=DecoDash DNS suite - blocking resolver (dnsmasq)
+After=network-online.target deco-stubby.service
+Wants=network-online.target deco-stubby.service
+
+[Service]
+Type=forking
+PIDFile=/run/deco-dnsmasq.pid
+ExecStartPre=/bin/sh -c 'touch /var/log/deco-dnsmasq.log && chown root:deco-monitor-view /var/log/deco-dnsmasq.log && chmod 640 /var/log/deco-dnsmasq.log'
+ExecStart=/usr/sbin/dnsmasq --conf-file=/etc/deco-dns/dnsmasq.options
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

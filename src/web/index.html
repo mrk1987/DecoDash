@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>DecoDash</title>
+  <link rel="icon" type="image/svg+xml" href="/brand/decodash-icon.svg">
+  <meta name="theme-color" content="#131416">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+  <script src="/coverage.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="site"><span class="site-dot" id="site-dot" aria-hidden="true"></span>Home mesh</span>
+      <span class="app-name"><img src="/brand/decodash-icon.svg" alt="" width="22" height="22"><span class="wordmark-text">Deco</span><span class="brand-product">Dash</span></span>
+    </div>
+    <section class="overview" aria-label="Mesh health">
+      <p id="summary" class="summary" role="status">Waiting for the first poll</p>
+      <div id="coverage" class="coverage">—</div>
+      <dl class="timing">
+        <div><dt>Last poll</dt><dd id="polled-at">—</dd></div>
+        <div><dt>Age</dt><dd id="snapshot-age">—</dd></div>
+      </dl>
+    </section>
+    <div class="actions">
+      <span id="live-badge" class="live-badge" hidden></span>
+      <button id="live" type="button" class="ghost" aria-pressed="true">Live</button>
+      <button id="refresh" type="button" class="ghost">Refresh</button>
+      <form id="sign-out" action="/logout" method="post" hidden><button type="submit" class="ghost">Sign out</button></form>
+    </div>
+  </header>
+
+  <nav class="sidebar" aria-label="Console sections">
+    <a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</a>
+    <p class="nav-label">Mesh</p>
+    <a href="#mesh/map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M11 7.2 6.2 16.8M13 7.2l4.8 9.6"/></svg>Topology</a>
+    <a href="#mesh/links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 14.5 9.5M8 11 5.8 13.2a3.5 3.5 0 0 0 5 5L13 16M16 13l2.2-2.2a3.5 3.5 0 0 0-5-5L11 8"/></svg>Backhaul links</a>
+    <a href="#mesh/coverage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z"/><path d="M11 5.5v6h-7.5M14 18.5v-4h6.5"/><circle cx="16" cy="9.5" r="1.6"/></svg>Coverage</a>
+    <a href="#mesh/channels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5a10.5 10.5 0 0 1 15 0M7.5 12.8a6.2 6.2 0 0 1 9 0M10.4 16a2.2 2.2 0 0 1 3.2 0"/><circle cx="12" cy="18.6" r=".9"/></svg>Radios</a>
+    <a href="#mesh/survey"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.2 15.2 20.5 20.5"/></svg>Site survey</a>
+    <p class="nav-label">Devices</p>
+    <a href="#devices/nodes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="3"/><circle cx="12" cy="7.5" r=".9"/></svg>Deco nodes</a>
+    <a href="#devices/clients"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="10.5" rx="1.5"/><path d="M2.5 19h19"/></svg>Clients</a>
+    <a href="#devices/networks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5Z"/></svg>Networks</a>
+    <a href="#devices/state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Device state</a>
+    <p class="nav-label">Extras</p>
+    <a href="#extras/wg-server"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/><circle cx="7.5" cy="7.5" r=".9"/><circle cx="7.5" cy="16.5" r=".9"/></svg>WireGuard Server</a>
+    <a href="#extras/openvpn-server"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>OpenVPN Server</a>
+    <a href="#extras/wg-client"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>WireGuard Client</a>
+    <a href="#extras/openvpn-client"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>OpenVPN Client</a>
+    <a href="#extras/dns"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5v5.5l-4 2.5v-8z"/></svg>DNS Filter</a>
+    <a href="#extras/firewall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.4 2.9 7.4 7 9 4.1-1.6 7-4.6 7-9V6.2z"/></svg>Firewall</a>
+    <a href="#extras/port-forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h13m0 0-4-4m4 4-4 4M20.5 4.5v15"/></svg>Port forwarding</a>
+    <a href="#extras/qos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.5a8 8 0 1 1 14 0M12 13.5l3.8-3.8"/></svg>QoS</a>
+    <p class="nav-label">History</p>
+    <a href="#history/response"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19.5h17M5.5 15l4-5 3.5 3 5.5-7"/></svg>Response time</a>
+    <a href="#history/outages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Events</a>
+    <a href="#history/log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14M5 9.5h14M5 14.5h9M5 19.5h6"/></svg>Log</a>
+    <a href="#history/traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5V10M12 19.5V4.5M19 19.5v-6"/></svg>Traffic</a>
+    <p class="nav-label">Console</p>
+    <a href="#maintenance"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>Maintenance</a>
+    <p class="sidebar-foot">DecoDash · XE75 mesh</p>
+  </nav>
+
+  <main class="shell" id="content">
+    <div class="masthead">
+      <h1 id="view-title">Overview</h1>
+      <p id="view-detail">Mesh health, backhaul and radios</p>
+    </div>
+
+    <div id="view-overview" data-view>
+      <section class="flat" aria-labelledby="fleet-heading">
+        <h2 id="fleet-heading" class="sr-only">Deco devices</h2>
+        <div class="table-wrap"><div id="fleet-grid"></div></div>
+        <p class="row-links"><a href="#devices/state">Manage devices</a><a href="#devices/clients">Show clients</a></p>
+      </section>
+      <div class="setting">
+        <h2 class="setting-label">Topology</h2>
+        <div class="setting-body">
+          <div class="mesh-diagram" data-diagram></div>
+          <div class="diagram-key" aria-hidden="true"><span data-band="2.4">2.4 GHz</span><span data-band="5">5 GHz</span><span data-band="6">6 GHz</span><span class="key-note">Line weight follows link rate</span></div>
+        </div>
+      </div>
+      <div class="setting">
+        <h2 class="setting-label">Backhaul</h2>
+        <div class="setting-body"><p id="overview-backhaul" class="value-line"></p></div>
+      </div>
+      <div class="setting">
+        <h2 class="setting-label">Channel use</h2>
+        <div class="setting-body"><div id="airtime" class="airtime"></div></div>
+      </div>
+      <div class="setting">
+        <h2 class="setting-label">Polling</h2>
+        <div class="setting-body"><p id="overview-detail" class="value-line">Checks run every 30 seconds.</p></div>
+      </div>
+    </div>
+
+    <div id="view-map" data-view hidden>
+      <section class="flat" aria-label="Topology map">
+        <div class="mesh-diagram large" data-diagram></div>
+        <div class="diagram-key"><span data-band="2.4">2.4 GHz</span><span data-band="5">5 GHz</span><span data-band="6">6 GHz</span><span class="key-note">Dashed lines show recorded, stale or offline links.</span></div>
+      </section>
+      <div class="setting">
+        <h2 class="setting-label">Uplinks</h2>
+        <div class="setting-body">
+          <p id="topology-empty" class="value-line muted">No mesh inventory is configured.</p>
+          <ul id="topology-tree" class="mesh-tree" hidden></ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-links" data-view hidden>
+      <section class="flat" aria-label="Mesh links">
+        <p id="mesh-links-empty" class="value-line muted">No backhaul links are available.</p>
+        <div class="table-wrap">
+          <table id="mesh-links-table" class="data-table" hidden>
+            <thead><tr><th scope="col">Device</th><th scope="col">Parent</th><th scope="col">Link</th><th scope="col">Rate</th><th scope="col">Signal</th><th scope="col">Traffic</th><th scope="col">Share</th><th scope="col">Source</th></tr></thead>
+            <tbody id="mesh-links-body"></tbody>
+          </table>
+        </div>
+        <p class="footnote">Wi-Fi share shows each band's fraction of the sampled traffic for that device.</p>
+      </section>
+    </div>
+
+    <div id="view-coverage" data-view hidden>
+      <div id="coverage-root"></div>
+    </div>
+
+    <div id="view-channels" data-view hidden>
+      <div id="radio-nodes" class="node-stack"></div>
+    </div>
+
+    <div id="view-survey" data-view hidden>
+      <section class="flat" aria-label="Channel exposure">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Observed channels</h2>
+          <span id="survey-age" class="muted"></span>
+        </div>
+        <p id="survey-empty" class="value-line muted">The site survey has not been collected yet.</p>
+        <p id="survey-error" class="value-line muted" hidden></p>
+        <div class="table-wrap">
+          <table id="survey-ranked-table" class="data-table" hidden>
+            <thead><tr><th scope="col">Band</th><th scope="col">Channel</th><th scope="col">Width</th><th scope="col">Exposure (median)</th><th scope="col">Exposure (worst pass)</th></tr></thead>
+            <tbody id="survey-ranked-body"></tbody>
+          </table>
+        </div>
+        <p class="footnote">Interference exposure of the channels the nodes currently use, summed over the observed neighbours — lower is better. Collected every five minutes from the drivers’ cached scan tables; read-only, no scans are triggered.</p>
+      </section>
+      <section class="flat" aria-label="History ranking">
+        <div class="toolbar">
+          <h2 class="toolbar-title">24 h history ranking</h2>
+          <span id="survey-history-stats" class="muted"></span>
+        </div>
+        <p id="survey-history-empty" class="value-line muted" hidden>
+          No multi-pass history yet. The collector accumulates every survey
+          pass in a seven-day file and ranks the 24-hour window.
+        </p>
+        <p id="survey-history-error" class="value-line muted" hidden></p>
+        <div class="table-wrap">
+          <table id="survey-history-table" class="data-table" hidden>
+            <thead><tr><th scope="col">Band</th><th scope="col">Channel</th><th scope="col">Width</th><th scope="col">Exposure (median)</th><th scope="col">Exposure (worst pass)</th></tr></thead>
+            <tbody id="survey-history-body"></tbody>
+          </table>
+        </div>
+        <p class="footnote">Multi-pass ranking over the survey-history window (anchored at the newest pass): the median is the median interference exposure across every stored survey pass — the robust “typical” case — while the worst pass shows the spread a single snapshot cannot. Lower is better.</p>
+      </section>
+      <div id="survey-nodes" class="node-stack"></div>
+    </div>
+
+    <div id="view-nodes" data-view hidden>
+      <section class="flat" aria-labelledby="nodes-heading">
+        <div class="toolbar">
+          <h2 id="nodes-heading" class="sr-only">Management reachability</h2>
+          <span id="node-count" class="muted"></span>
+          <label><span class="sr-only">Device status filter</span><select id="node-filter">
+            <option value="all">All devices</option><option value="up">Online</option><option value="down">Offline</option>
+          </select></label>
+        </div>
+        <p id="status-message" class="value-line muted">Loading results…</p>
+        <ul id="node-list" class="node-list" hidden></ul>
+      </section>
+    </div>
+
+    <div id="view-clients" data-view hidden>
+      <section class="flat" aria-label="Clients">
+        <div class="toolbar">
+          <h2 id="clients-detail" class="toolbar-title">Clients</h2>
+          <label class="mask-toggle"><input type="checkbox" id="mask-clients"> Hide addresses</label>
+        </div>
+        <p class="banner">Blocking is experimental. It sets a runtime MAC denial on every radio of the node and clears when the radios reload or the node reboots.</p>
+        <p id="client-action-result" class="action-result" role="status" data-state="idle"></p>
+        <p id="client-empty" class="value-line muted" hidden>No clients are associated.</p>
+        <div class="table-wrap">
+          <table id="client-table" class="data-table" hidden>
+            <thead><tr><th scope="col">Connected to</th><th scope="col">Band</th><th scope="col">Client</th><th scope="col">Signal</th><th scope="col">PHY rate</th><th scope="col">Online</th><th scope="col">TX</th><th scope="col">RX</th><th scope="col"><span class="sr-only">Control</span></th></tr></thead>
+            <tbody id="client-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-networks" data-view hidden>
+      <div id="network-nodes" class="node-stack"></div>
+    </div>
+
+    <div id="view-wg-server" data-view hidden>
+      <section class="flat" aria-label="WireGuard server">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Server on</h2>
+          <label><span class="sr-only">Node</span><select id="wg-server-node"></select></label>
+        </div>
+        <div id="wg-server-panel"></div>
+        <p class="footnote">Runtime-only: the server lives in RAM on the node and is gone at reboot (persistence ships with the v3.4 service). LAN-first: nothing is exposed to the internet.</p>
+      </section>
+    </div>
+
+    <div id="view-wg-client" data-view hidden>
+      <section class="flat" aria-label="WireGuard client config">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Client for</h2>
+          <label><span class="sr-only">Server node</span><select id="wg-client-node"></select></label>
+          <label><input type="checkbox" id="wg-client-lan" checked> allow LAN access</label>
+          <button type="button" class="control" id="wg-client-generate">Generate client config</button>
+        </div>
+        <p id="wg-client-status" class="action-result" role="status" data-state="idle">Generate a config, copy it to your phone or laptop, and connect.</p>
+        <textarea id="wg-client-config" class="wg-config" readonly rows="9" hidden aria-label="generated client config"></textarea>
+        <p id="wg-client-note" class="measure-label" hidden></p>
+        <p class="footnote">The generated client is added as a peer on the server's WireGuard interface. The private key is shown once and NOT stored on the device.</p>
+      </section>
+    </div>
+
+    <div id="view-dns" data-view hidden>
+      <section class="flat" aria-label="DNS filter status">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Status</h2>
+        </div>
+        <p id="dns-status" class="action-result" role="status" data-state="idle">Loading…</p>
+        <div id="dns-services" class="counters"></div>
+      </section>
+      <section class="flat" aria-label="Upstream resolver">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Upstream resolver</h2>
+        </div>
+        <p id="dns-upstream-current" class="value-line muted"></p>
+        <div class="control-row">
+          <label><span class="sr-only">Mode</span>
+            <select id="dns-upstream-mode">
+              <option value="dot">Encrypted (DoT via stubby)</option>
+              <option value="plain">Plain DNS (direct)</option>
+            </select></label>
+          <label><span class="sr-only">Primary resolver</span><input type="text" id="dns-upstream-address" placeholder="primary resolver: 9.9.9.9"></label>
+          <label id="dns-upstream-auth-label"><span class="sr-only">TLS auth name</span><input type="text" id="dns-upstream-auth" placeholder="TLS hostname: dns.quad9.net"></label>
+          <label id="dns-upstream-port-label"><span class="sr-only">TLS port</span><input type="number" id="dns-upstream-port" value="853" min="1" max="65535"></label>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Backup resolver</span><input type="text" id="dns-upstream-address2" placeholder="backup resolver (optional): 149.112.112.112"></label>
+          <label id="dns-upstream-auth2-label"><span class="sr-only">Backup TLS auth name</span><input type="text" id="dns-upstream-auth2" placeholder="TLS hostname (backup)"></label>
+          <label id="dns-upstream-port2-label"><span class="sr-only">Backup TLS port</span><input type="number" id="dns-upstream-port2" value="853" min="1" max="65535"></label>
+          <button type="button" class="control" id="dns-upstream-apply">Apply upstream</button>
+        </div>
+        <p class="footnote">Where this box forwards queries that aren't blocked — up to two resolvers (primary + backup): stubby round-robins them, plain mode fails over. DoT keeps them encrypted (stubby); plain sends them as-is. DoT needs each resolver's TLS hostname. Examples: Quad9 — 9.9.9.9 / dns.quad9.net; Cloudflare — 1.1.1.1 / cloudflare-dns.com. Applying restarts the resolver stack (brief DNS blip).</p>
+      </section>
+      <section class="flat" aria-label="Block lists">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Block lists</h2>
+          <span id="dns-list-count" class="muted"></span>
+        </div>
+        <div id="dns-list-rows" class="ssid-controls"></div>
+        <div class="control-row">
+          <label><span class="sr-only">List URL</span><input type="text" id="dns-list-url" placeholder="add a block list by URL (hosts or dnsmasq format)"></label>
+          <button type="button" class="control" id="dns-list-add">Fetch list</button>
+        </div>
+      </section>
+      <section class="flat" aria-label="Manual domains">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Manual domains</h2>
+          <span id="dns-block-count" class="muted"></span>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Domain</span><input type="text" id="dns-domain-input" placeholder="add a single domain (e.g. ads.example.com)"></label>
+          <button type="button" class="control" id="dns-domain-add">Block domain</button>
+        </div>
+        <div id="dns-domain-list" class="ssid-controls"></div>
+      </section>
+      <section class="flat" aria-label="Recently blocked">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Recently blocked</h2>
+        </div>
+        <p id="dns-recent" class="value-line muted">Nothing blocked yet.</p>
+      </section>
+      <section class="flat" aria-label="Redirect guide">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Point your network here</h2>
+        </div>
+        <p class="value-line">The resolver runs on THIS box, listening on its LAN address, port 53. To make it filter your network, hand out this box's address as the DNS server:</p>
+        <ul class="value-line">
+          <li><strong>Deco is the gateway:</strong> point the Deco's DNS/DHCP settings (app or web UI) at this box's address.</li>
+          <li><strong>Deco behind a router:</strong> set the router's DHCP DNS to this box's address.</li>
+        </ul>
+        <p class="footnote">Caveat: this box becomes a DNS dependency — if it is down, the network loses resolution. Keep a fallback resolver configured if you can. Upstream is encrypted (DoT); clients never see it. Blocklist changes apply with a dnsmasq restart (a brief DNS blip).</p>
+      </section>
+    </div>
+
+    <div id="view-extras-firewall" data-view hidden>
+      <section class="flat" aria-label="Firewall">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Firewall</h2>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Node</span><select id="firewall-node"></select></label>
+        </div>
+        <p id="firewall-status" class="action-result" role="status" data-state="idle">Pick a node to read its zones and rules.</p>
+        <div id="firewall-panel"></div>
+      </section>
+    </div>
+
+    <div id="view-extras-port-forward" data-view hidden>
+      <section class="flat" aria-label="Port forwarding">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Port forwarding</h2>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Node</span><select id="pf-node"></select></label>
+        </div>
+        <p id="pf-status" class="action-result" role="status" data-state="idle">Pick a node to read its forwards.</p>
+        <div id="pf-panel"></div>
+      </section>
+    </div>
+
+    <div id="view-extras-qos" data-view hidden>
+      <section class="flat" aria-label="QoS">
+        <div class="toolbar">
+          <h2 class="toolbar-title">QoS</h2>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Node</span><select id="qos-node"></select></label>
+        </div>
+        <p id="qos-status" class="action-result" role="status" data-state="idle">Pick a node to read its QoS state.</p>
+        <div id="qos-panel"></div>
+      </section>
+    </div>
+
+    <div id="view-extras-openvpn-server" data-view hidden>
+      <section class="flat" aria-label="OpenVPN server">
+        <div class="toolbar">
+          <h2 class="toolbar-title">OpenVPN Server</h2>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Node</span><select id="ovpn-server-node"></select></label>
+        </div>
+        <p id="ovpn-server-status" class="action-result" role="status" data-state="idle">Pick a node to read its OpenVPN state.</p>
+        <div id="ovpn-server-panel"></div>
+      </section>
+    </div>
+
+    <div id="view-extras-openvpn-client" data-view hidden>
+      <section class="flat" aria-label="OpenVPN client config">
+        <div class="toolbar">
+          <h2 class="toolbar-title">OpenVPN Client</h2>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Node</span><select id="ovpn-client-node"></select></label>
+          <button type="button" class="control" id="ovpn-client-generate">Generate config</button>
+        </div>
+        <p id="ovpn-client-status" class="action-result" role="status" data-state="idle">Generate a config, copy it into an OpenVPN app (e.g. OpenVPN Connect), and connect.</p>
+        <textarea id="ovpn-client-config" class="wg-config" readonly rows="12" hidden aria-label="generated client config"></textarea>
+        <p class="footnote">The node's client.conf — a standard .ovpn with the CA, client certificate and key embedded, and the remote address from your DDNS or WAN IP. One shared client certificate (per-client certs are a later version); the private key lives in this file — treat it like a password.</p>
+      </section>
+    </div>
+
+    <div id="view-state" data-view hidden>
+      <p id="live-detail" class="value-line muted">Firmware, system and backhaul per device</p>
+      <p id="live-empty" class="value-line muted">Privileged telemetry is not configured. Reachability and the recorded inventory are still shown.</p>
+      <div id="device-nodes" class="node-stack"></div>
+      <div class="setting">
+        <h2 class="setting-label">Recent actions</h2>
+        <div class="setting-body">
+          <p id="action-log-empty" class="value-line muted">No actions have been sent yet.</p>
+          <ol id="action-log" class="activity-list" hidden></ol>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-history" data-view hidden>
+      <section class="flat history" aria-label="Response history">
+        <div class="toolbar">
+          <h2 id="history-detail" class="toolbar-title">Response time</h2>
+          <label><span class="sr-only">Time range</span><select id="history-range">
+            <option value="900">15 min</option><option value="3600" selected>1 hour</option><option value="21600">6 hours</option>
+          </select></label>
+        </div>
+        <div class="chart-wrap"><canvas id="latency-chart" role="img" aria-label="HTTP response history for every node"></canvas></div>
+        <div class="history-axis"><span id="range-start">—</span><span id="range-end">—</span></div>
+        <div id="history-legend" class="history-legend"></div>
+        <div id="status-nodes" class="status-nodes"></div>
+      </section>
+    </div>
+
+    <div id="view-outages" data-view hidden>
+      <section class="flat" aria-label="Outages and recovery">
+        <div class="toolbar"><h2 class="toolbar-title">Outages, recoveries and polling gaps</h2><a href="/api/history.csv">Download CSV</a></div>
+        <p id="activity-empty" class="value-line muted">Outages will appear as the monitor collects samples.</p>
+        <ol id="activity-list" class="activity-list" hidden></ol>
+      </section>
+    </div>
+
+    <div id="view-history-log" data-view hidden>
+      <section class="flat" aria-label="Log collector status">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Collector</h2>
+        </div>
+        <p id="log-status" class="action-result" role="status" data-state="idle">Loading…</p>
+        <div id="log-services" class="counters"></div>
+        <div class="control-row">
+          <label><span class="sr-only">Source filter</span>
+            <select id="log-source-filter"><option value="">All sources</option></select></label>
+          <label><span class="sr-only">Limit</span>
+            <select id="log-limit">
+              <option value="50">50 lines</option>
+              <option value="100" selected>100 lines</option>
+              <option value="250">250 lines</option>
+              <option value="500">500 lines</option>
+            </select></label>
+          <button type="button" class="control" id="log-refresh">Refresh</button>
+        </div>
+      </section>
+      <section class="flat" aria-label="Live feed">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Live feed (push)</h2>
+          <span id="log-feed-count" class="muted"></span>
+        </div>
+        <div id="log-feed-rows" class="log-rows"></div>
+        <p class="footnote">Messages the nodes push to this box while remote syslog is enabled (below). The device build sends no timestamp on the wire, so times are arrival times. The device ring is RAM-only (~10k lines) and cleared by a logging restart — the collector is what keeps history.</p>
+      </section>
+      <section class="flat" aria-label="Device ring">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Device ring (pull)</h2>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Node</span><select id="log-ring-node"></select></label>
+          <label><span class="sr-only">Lines</span>
+            <select id="log-ring-count">
+              <option value="50">50 lines</option>
+              <option value="100" selected>100 lines</option>
+              <option value="250">250 lines</option>
+              <option value="500">500 lines</option>
+            </select></label>
+          <button type="button" class="control" id="log-ring-fetch">Pull ring</button>
+        </div>
+        <p id="log-ring-status" class="action-result" role="status" data-state="idle">Pull a node's current log ring — its RAM buffer (the last hours, not history).</p>
+        <div id="log-ring-rows" class="log-rows"></div>
+      </section>
+      <section class="flat" aria-label="Remote syslog config">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Send logs here</h2>
+        </div>
+        <p id="log-remote-current" class="value-line muted"></p>
+        <div class="control-row">
+          <label><span class="sr-only">Node</span><select id="log-remote-node"></select></label>
+          <label><span class="sr-only">Collector address</span><input type="text" id="log-remote-ip" placeholder="this box's LAN address"></label>
+          <label><span class="sr-only">Port</span><input type="number" id="log-remote-port" value="514" min="1" max="65535"></label>
+          <button type="button" class="control" id="log-remote-enable">Enable on node</button>
+          <button type="button" class="control danger" id="log-remote-disable">Disable on node</button>
+        </div>
+        <p class="footnote">Points the node at this box: the stock firmware then streams its log ring here over UDP (one datagram per message). Enabling restarts the node's logging — the on-device RAM ring is cleared. Works on stock firmware; no flashing involved.</p>
+      </section>
+    </div>
+
+    <div id="view-history-traffic" data-view hidden>
+      <section class="flat" aria-label="Traffic readout">
+        <div class="toolbar">
+          <h2 class="toolbar-title">Traffic counters</h2>
+        </div>
+        <div class="control-row">
+          <label><span class="sr-only">Node</span><select id="traffic-node"></select></label>
+          <button type="button" class="control" id="traffic-refresh">Refresh</button>
+        </div>
+        <p id="traffic-status" class="action-result" role="status" data-state="idle">Pick a node and refresh to read its counters.</p>
+        <div id="traffic-panel"></div>
+        <p class="footnote">Read-only: live per-client entries (bytes) and the monthly totals the node's traffic counters keep (vendor flow units — likely KB). Client MACs use the same labels and masking as the Clients view.</p>
+      </section>
+    </div>
+
+    <div id="view-maintenance" data-view hidden>
+      <div class="setting">
+        <h2 class="setting-label">Device controls</h2>
+        <div class="setting-body"><p class="value-line">Every device control lives in that device's panel under <a href="#devices/state">Device state</a> — selecting a device anywhere (Overview, Topology, Deco nodes) opens its panel: radio apply and trial, the beyond-the-app knobs, Wi-Fi toggles, LEDs, reboot schedules. Under <a href="#extras/firewall">Extras</a>: the runtime WireGuard server, the <a href="#extras/firewall">Firewall</a> and <a href="#extras/port-forward">Port forwarding</a> pages. Client blocking is under <a href="#devices/clients">Clients</a>. Every write is marked Experimental until it has passed a controlled test.</p></div>
+      </div>
+      <div class="setting">
+        <h2 class="setting-label">Before changing the mesh</h2>
+        <div class="setting-body"><p class="value-line">A radio trial saves the current UCI values and restores them afterwards, but every radio on the node reloads twice. If the node has satellites below it, check them and client traffic after the change.</p></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
