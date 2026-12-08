@@ -1,0 +1,15 @@
+{
+  "main": {
+    "parent": null,
+    "model": "XE75",
+    "firmware": "1.5.1",
+    "source": "Owner inventory"
+  },
+  "satellite-1": {
+    "parent": "main",
+    "medium": "ethernet",
+    "model": "XE75",
+    "firmware": "1.5.1",
+    "source": "Owner inventory"
+  }
+}

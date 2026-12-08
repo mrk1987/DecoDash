@@ -1,0 +1,28 @@
+[Unit]
+Description=Deco control service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=deco-monitor-view
+SupplementaryGroups=deco-monitor-view
+Environment=DECO_KEY=/etc/deco-privileged/deco_root_key
+Environment=DECO_KNOWN=/etc/deco-privileged/known_hosts.json
+Environment=DECO_ENV=/etc/deco-privileged/deco.env
+RuntimeDirectory=deco-control
+RuntimeDirectoryMode=0755
+ExecStart=/usr/bin/python3 -Es /usr/local/lib/deco-privileged/tools/deco_control.py --socket /run/deco-control/control.sock --group deco-monitor-view
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/deco-control
+ReadOnlyPaths=/etc/deco-privileged /etc/deco-monitor
+RestrictAddressFamilies=AF_UNIX AF_INET
+
+[Install]
+WantedBy=multi-user.target

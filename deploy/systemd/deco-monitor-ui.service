@@ -1,0 +1,27 @@
+[Unit]
+Description=Deco reachability dashboard
+After=deco-monitor.timer network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=deco-monitor-view
+CapabilityBoundingSet=
+LoadCredential=dashboard.json:/etc/deco-monitor/dashboard-login.json
+ExecStart=/usr/bin/python3 -Es /usr/local/lib/deco-monitor-ui/deco_monitor_web.py lan /run/deco-monitor-view/latest.json --bind ${DECO_DASHBOARD_BIND} --allow-network ${DECO_DASHBOARD_NETWORK} --name ${DECO_DASHBOARD_NAME} --credentials %d/dashboard.json
+EnvironmentFile=/etc/deco-monitor/dashboard.env
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/run/deco-monitor-view
+# Coverage planner: node placement and scale (floor plans stay read-only under /etc).
+StateDirectory=deco-monitor-ui
+StateDirectoryMode=0700
+RestrictAddressFamilies=AF_UNIX AF_INET
+Restart=on-failure
+RestartSec=3s
+
+[Install]
+WantedBy=multi-user.target

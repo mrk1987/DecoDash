@@ -1,0 +1,8 @@
+{
+  "nodes": [
+    {"name": "main", "address": "192.0.2.10", "check": "http"},
+    {"name": "satellite-1", "address": "192.0.2.11", "check": "http"},
+    {"name": "satellite-2", "address": "192.0.2.12", "check": "http"},
+    {"name": "satellite-3", "address": "192.0.2.13", "check": "http"}
+  ]
+}

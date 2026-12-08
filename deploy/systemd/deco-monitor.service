@@ -1,0 +1,16 @@
+[Unit]
+Description=Collect stock Deco reachability
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+CapabilityBoundingSet=
+StateDirectory=deco-monitor
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -Es /usr/local/lib/deco-monitor/deco_monitor.py /etc/deco-monitor/nodes.json --output /var/lib/deco-monitor/latest.json
+TimeoutStartSec=15s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
