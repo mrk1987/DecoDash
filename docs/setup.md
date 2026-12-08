@@ -41,8 +41,8 @@ database server. Measured on a Debian 13 box (2 GiB container):
 
 The whole suite stays under ~60 MB resident; the collector itself is a
 short-lived one-shot. On-disk state is small: the log ring is capped (2000
-lines per source, 7-day prune) and the history database grows with samples
-(roughly a few MB per node per month). A Raspberry Pi 3 (1 GB) is
+lines per source, 7-day prune) and the history database retains the
+latest six hours of samples. A Raspberry Pi 3 (1 GB) is
 comfortable; a Pi 4 or 5 has plenty of headroom. Checking five nodes every
 30 seconds is trivial for any of them.
 
