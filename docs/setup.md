@@ -69,8 +69,10 @@ code. It:
 4. asks for a dashboard password (min 8 chars; non-interactive runs
    generate one and show it once) and writes the PBKDF2 credential to
    `/etc/deco-monitor/dashboard-login.json` (0600);
-5. offers the DNS filter suite and the log collector (both default yes —
-   answer `n` to skip either; both can be added later by re-running).
+5. offers the DNS filter suite and the log collector. On a fresh install,
+   answer `y` to add either. Re-running the installer defaults to
+   refreshing previously installed extras. Unattended runs only refresh
+   extras whose service units are already installed.
 
 It never overwrites existing configuration in `/etc/deco-monitor`. At the
 end it prints the URL to open — usually `http://<pi-address>:8766` — and

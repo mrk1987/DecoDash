@@ -179,13 +179,27 @@ package_installed() {
     [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = "installed" ]
 }
 
-DNS_INSTALL="y"
-if [ -t 0 ]; then
-    printf 'Install the DNS filter suite (ad-blocking + encrypted upstream)? [Y/n]: '
-    read -r DNS_ANSWER || DNS_ANSWER=""
-    case "$DNS_ANSWER" in
-        n|N|no|No|NO) DNS_INSTALL="n" ;;
-    esac
+offer_addon() {
+    addon_default=n
+    addon_prompt='[y/N]'
+    if [ -f "$UNITDIR/$1" ]; then
+        addon_default=y
+        addon_prompt='[Y/n]'
+    fi
+    if [ -t 0 ]; then
+        printf '%s %s: ' "$2" "$addon_prompt"
+        read -r addon_answer || addon_answer=""
+        case "$addon_answer" in
+            y|Y|yes|Yes|YES) return 0 ;;
+            *) [ -z "$addon_answer" ] || return 1 ;;
+        esac
+    fi
+    [ "$addon_default" = "y" ]
+}
+
+DNS_INSTALL=n
+if offer_addon deco-dnsmasq.service 'Install or refresh the DNS filter suite (ad-blocking + encrypted upstream)?'; then
+    DNS_INSTALL=y
 fi
 if [ "$DNS_INSTALL" = "n" ]; then
     say "  DNS suite skipped — the Extras panel explains how to add it later"
@@ -341,18 +355,8 @@ EOF
     fi
 fi
 
-# --- log collector (optional; default yes) ------------------------------------
-LOG_INSTALL="y"
-if [ -t 0 ]; then
-    printf 'Install the log collector (receive the syslog push from the Deco nodes)? [Y/n]: '
-    read -r LOG_ANSWER || LOG_ANSWER=""
-    case "$LOG_ANSWER" in
-        n|N|no|No|NO) LOG_INSTALL="n" ;;
-    esac
-fi
-if [ "$LOG_INSTALL" = "n" ]; then
-    say "  log collector skipped — the Log panel explains how to add it later"
-else
+# --- log collector (optional) ------------------------------------------------
+if offer_addon deco-log-collector.service 'Install or refresh the log collector (receive syslog from the Deco nodes)?'; then
     install -m 0644 "$SRC/src/deco_log_collector.py" "$UILIB/"
     install -m 0644 "$SRC/deploy/systemd/deco-log-collector.service" "$UNITDIR/"
     systemctl daemon-reload
@@ -361,6 +365,8 @@ else
         say "  note: log collector restart failed — journalctl -u deco-log-collector.service"
     say "  log collector: $(systemctl is-active deco-log-collector.service) (UDP 514 -> /var/lib/deco-log)"
     say "  note: if another syslog server holds port 514, edit DECO_LOG_PORT in the unit and restart it"
+else
+    say "  log collector skipped — the Log panel explains how to add it later"
 fi
 
 # --- activate ------------------------------------------------------------------
