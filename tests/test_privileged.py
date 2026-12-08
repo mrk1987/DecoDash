@@ -244,6 +244,23 @@ class PrivilegedTests(unittest.TestCase):
             self.assertEqual(len(radio), 2)
             self.assertEqual(radio[0][1:], [16, -85, 4])
 
+    def test_radio_history_sampling_keeps_newest_reading(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "history.sqlite"
+            data = {"nodes": {"main": {"bands": {"5": {
+                "util_pct": 16, "noise_dbm": -85, "clients": 4,
+            }}}}}
+            first = 1000
+            last = first + web.RADIO_POINTS * 30
+            for at in range(first, last + 1, 30):
+                history = web.retained_radio_history(
+                    database, {"collected_at": at, "privileged": data},
+                )
+            samples = history["main"]["5"]
+            self.assertEqual(len(samples), web.RADIO_POINTS)
+            self.assertEqual(samples[0][0], first)
+            self.assertEqual(samples[-1][0], last)
+
     def test_metrics_ignore_privileged_data(self):
         payload = json.dumps(reachability()).encode()
         metrics = web.metrics_snapshot(payload)
