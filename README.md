@@ -20,6 +20,13 @@ spelling so the deployed installation does not need a migration.
 
 *The console running on synthetic demo data — nodes, clients and SSIDs shown are fictional.*
 
+> **Disclaimer:** DecoDash is an unofficial hobbyist project, provided as-is
+> under the [MIT license](LICENSE). Experimental controls can change device
+> settings and interrupt network access. Use them on equipment you own or
+> administer. Read [SECURITY.md](SECURITY.md) and the
+> [trust model](docs/trust-model.md) before enabling privileged access.
+> DecoDash is independent of TP-Link.
+
 ## What you can use
 
 | Mode | What you get | What it needs |
