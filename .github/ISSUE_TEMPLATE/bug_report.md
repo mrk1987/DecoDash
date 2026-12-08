@@ -17,4 +17,4 @@ about: Report a reproducible DecoDash problem
 
 Use example addresses and labels. Remove credentials, serial numbers, MAC
 addresses, SSIDs, floor plans and private network details before posting.
-For security reports, see [SECURITY.md](../../SECURITY.md).
+For security reports, see [SECURITY.md](https://github.com/mrk1987/DecoDash/blob/main/SECURITY.md).
