@@ -252,6 +252,12 @@ details.more[open] > summary::after { content: " ▴"; }
 .network-node .network-field { min-width: min(100%, 190px); }
 .network-layout .action-result { margin-bottom: 10px; }
 .network-group h3 { font-size: 14px; }
+.dns-layout h2, .dns-layout summary { font-size: 14px; font-weight: 600; }
+.dns-layout summary { cursor: pointer; }
+.dns-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; align-items: start; }
+.dns-resolver { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--line-strong); border-radius: 6px; }
+.dns-resolver legend { padding: 0 4px; color: var(--text); font-weight: 600; }
+
 .network-group .measure-label { overflow-wrap: anywhere; }
 .network-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
 .network-field { display: grid; gap: 4px; min-width: 0; color: var(--text-2); }
