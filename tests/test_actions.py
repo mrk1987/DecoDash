@@ -175,3 +175,22 @@ def test_build_and_reopen_a_floor_plan(dashboard):
     remove = {"action": "remove_room", "floor": floor, "room": saved_floor["added_rooms"][0]["id"]}
     assert post(server, route, json.dumps(remove))[0] == 200
     assert json.loads(get(server, "/api/plan")[2])["plan"]["floors"][0]["added_rooms"] == []
+
+
+@pytest.mark.parametrize("action", ["wg_server", "openvpn"])
+def test_vpn_replies_are_excluded_from_action_history(dashboard, monkeypatch, action):
+    server, _ = dashboard
+    result = {"config": "synthetic-client-config", "preshared_key": "synthetic-psk"}
+    monkeypatch.setattr(deco_monitor_web.SignInDashboard, "forward_control",
+                        lambda _self, _request: {"ok": True, "result": result})
+    request = json.dumps({"action": action, "node": "Attic", "confirm": True})
+    status, body = post(server, "/api/action", request)
+    assert status == 200
+    assert json.loads(body)["result"] == result
+
+    status, _, body = get(server, "/api/actions")
+    assert status == 200
+    entry, = json.loads(body)["actions"]
+    assert entry["action"] == action
+    assert entry["ok"] is True
+    assert "detail" not in entry

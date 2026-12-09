@@ -915,6 +915,9 @@ function describeAction(entry) {
   }
   const detail = entry.detail || {};
   const node = label(entry.node);
+  if (!entry.detail && (entry.action === "wg_server" || entry.action === "openvpn")) {
+    return `${node}: ${ACTION_WORDS[entry.action]} action finished.`;
+  }
   switch (entry.action) {
     case "node_reboot":
       return `${node}: reboot requested. It drops off for a few minutes.`;
