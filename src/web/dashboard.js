@@ -62,7 +62,7 @@ const ROUTES = {
   "#devices/networks": ["view-networks", "Networks", "LAN, WAN, DNS and every SSID per node"],
   "#extras/firewall": ["view-extras-firewall", "Firewall", "Zone policies and rules on a node — the stock OpenWrt firewall engine"],
   "#extras/port-forward": ["view-extras-port-forward", "Port forwarding", "Expose an internal server on a node's WAN — stock firewall redirects"],
-  "#extras/qos": ["view-extras-qos", "QoS", "Quality of service on a node — bandwidth, priorities and limits (read-only v1)"],
+  "#extras/qos": ["view-extras-qos", "QoS", "Bandwidth settings and live shaping on a node"],
   "#devices/state": ["view-state", "Device state", "Firmware, system, backhaul and controls per node"],
   "#extras/wg-server": ["view-wg-server", "WireGuard Server", "Runtime VPN server on a Deco node — LAN-first, gone at reboot"],
   "#extras/openvpn-server": ["view-extras-openvpn-server", "OpenVPN Server", "Vendor OpenVPN server on a node — certificates, enable/disable, firewall rule"],
@@ -2101,6 +2101,18 @@ function rebuildDhcpResRows(wrap, name, status) {
 // /lib/firewall shell engine schema: src_dport = external port,
 // dest_ip/dest_port = internal side). The rule carries traffic where
 // the node has a WAN; the reload is a brief rule-set blip.
+function networkField(caption, input) {
+  const field = element("label", "network-field");
+  field.append(element("span", "", caption), input);
+  return field;
+}
+
+function networkGroup(title, ...items) {
+  const section = element("section", "control-group network-group");
+  section.append(element("h3", "", title), ...items);
+  return section;
+}
+
 function rebuildPortFwdRows(wrap, name, status) {
   if (wrap.dataset.signature === name && wrap.childElementCount) return;
   wrap.dataset.signature = name;
@@ -2109,7 +2121,7 @@ function rebuildPortFwdRows(wrap, name, status) {
   const list = element("div", "ssid-controls");
   const nameInput = element("input");
   nameInput.type = "text";
-  nameInput.placeholder = "name: web";
+  nameInput.placeholder = "web";
   const proto = element("select");
   for (const [value, text] of [["tcp", "TCP"], ["udp", "UDP"],
     ["both", "Both"]]) {
@@ -2120,34 +2132,31 @@ function rebuildPortFwdRows(wrap, name, status) {
   }
   const srcPort = element("input");
   srcPort.type = "text";
-  srcPort.placeholder = "external port: 18080 or 8000-8010";
+  srcPort.placeholder = "18080 or 8000-8010";
   const targetIp = element("input");
   targetIp.type = "text";
-  targetIp.placeholder = "internal IP: 192.0.2.50";
+  targetIp.placeholder = "192.0.2.50";
   const targetPort = element("input");
   targetPort.type = "text";
-  targetPort.placeholder = "internal port (opt): 80";
+  targetPort.placeholder = "80";
   const add = element("button", "control", "Add forward");
   add.type = "button";
-  const formRow = element("div", "control-row");
-  const nameLabel = element("label");
-  nameLabel.append(element("span", "sr-only", "Rule name"), nameInput);
-  const protoLabel = element("label");
-  protoLabel.append(element("span", "sr-only", "Protocol"), proto);
-  const srcLabel = element("label");
-  srcLabel.append(element("span", "sr-only", "External port"), srcPort);
-  const ipLabel = element("label");
-  ipLabel.append(element("span", "sr-only", "Internal IP"), targetIp);
-  const portLabel = element("label");
-  portLabel.append(element("span", "sr-only", "Internal port"), targetPort);
-  formRow.append(nameLabel, protoLabel, srcLabel, ipLabel, portLabel, add);
-  const note = element("p", "footnote",
-    "Standard OpenWrt firewall redirects on the node (the /lib/firewall " +
-    "shell engine): external port on WAN → internal IP:port. The rule " +
-    "carries traffic where the node has a WAN (gateway mode). " +
-    "Adding/removing reloads the rule set (a brief blip). Port ranges " +
-    "use a dash: 8000-8010.");
-  wrap.replaceChildren(current, list, formRow, note);
+  const fields = element("div", "network-fields");
+  fields.append(
+    networkField("Rule name", nameInput),
+    networkField("Protocol", proto),
+    networkField("External port", srcPort),
+    networkField("Internal IP address", targetIp),
+    networkField("Internal port (optional)", targetPort),
+  );
+  const actions = element("div", "control-row");
+  actions.append(add);
+  const note = element("p", "value-line muted",
+    "Forwards apply on a gateway node. Use a dash for port ranges. Changes reload the firewall rules.");
+  wrap.replaceChildren(
+    networkGroup("Current forwards", current, list),
+    networkGroup("New forward", fields, actions, note),
+  );
 
   async function refreshList() {
     const reply = await queuedActionFetch(
@@ -2297,7 +2306,7 @@ function rebuildFirewallRows(wrap, name, status) {
   const list = element("div", "ssid-controls");
   const nameInput = element("input");
   nameInput.type = "text";
-  nameInput.placeholder = "name: block-telnet";
+  nameInput.placeholder = "Rule name";
   const srcSelect = element("select");
   const protoSelect = element("select");
   for (const [value, text] of [["tcp", "TCP"], ["udp", "UDP"],
@@ -2309,13 +2318,13 @@ function rebuildFirewallRows(wrap, name, status) {
   }
   const srcPort = element("input");
   srcPort.type = "text";
-  srcPort.placeholder = "src port (rare)";
+  srcPort.placeholder = "Any";
   const destIp = element("input");
   destIp.type = "text";
-  destIp.placeholder = "dest IP (opt): 192.0.2.50";
+  destIp.placeholder = "192.0.2.50";
   const destPort = element("input");
   destPort.type = "text";
-  destPort.placeholder = "dest port: 23 (the service)";
+  destPort.placeholder = "53 or 8000-8010";
   const targetSelect = element("select");
   for (const [value, text] of [["ACCEPT", "Allow"], ["DROP", "Drop"],
     ["REJECT", "Reject"]]) {
@@ -2326,30 +2335,24 @@ function rebuildFirewallRows(wrap, name, status) {
   }
   const add = element("button", "control", "Add rule");
   add.type = "button";
-  const formRow = element("div", "control-row");
-  const mkLabel = (srText, child) => {
-    const label = element("label");
-    label.append(element("span", "sr-only", srText), child);
-    return label;
-  };
-  formRow.append(
-    mkLabel("Rule name", nameInput),
-    mkLabel("Source zone", srcSelect),
-    mkLabel("Protocol", protoSelect),
-    mkLabel("Source port", srcPort),
-    mkLabel("Destination IP", destIp),
-    mkLabel("Destination port", destPort),
-    mkLabel("Target", targetSelect),
-    add);
-  const note = element("p", "footnote",
-    "Stock OpenWrt firewall rules on the node (the /lib/firewall shell " +
-    "engine): a src-zone rule lands in that zone's input chain — " +
-    "src=WAN + Drop on dest port 23 blocks telnet from the internet " +
-    "side. Zone policies are read-only here by design (editing the WAN " +
-    "input policy is how you lock yourself out). Port ranges use a " +
-    "dash: 8000-8010. Adding/removing reloads the rule set (a brief " +
-    "blip).");
-  wrap.replaceChildren(current, zoneChips, list, formRow, note);
+  const fields = element("div", "network-fields");
+  fields.append(
+    networkField("Rule name", nameInput),
+    networkField("Source zone", srcSelect),
+    networkField("Protocol", protoSelect),
+    networkField("Source port (optional)", srcPort),
+    networkField("Destination IP (optional)", destIp),
+    networkField("Destination port", destPort),
+    networkField("Action", targetSelect),
+  );
+  const actions = element("div", "control-row");
+  actions.append(add);
+  const note = element("p", "value-line muted",
+    "Rules apply to traffic entering the selected zone. Use a dash for port ranges. Changes reload the firewall rules.");
+  wrap.replaceChildren(
+    networkGroup("Zone policies and rules", current, zoneChips, list),
+    networkGroup("New rule", fields, actions, note),
+  );
 
   async function refresh() {
     const reply = await queuedActionFetch(
@@ -2486,23 +2489,20 @@ function rebuildQosRows(wrap, name, status) {
   downInput.placeholder = "down kbps";
   const write = element("button", "control", "Write bandwidth");
   write.type = "button";
-  const formRow = element("div", "control-row");
-  const upLabel = element("label");
-  upLabel.append(element("span", "sr-only", "Upload line rate (kbps)"),
-    upInput);
-  const downLabel = element("label");
-  downLabel.append(element("span", "sr-only", "Download line rate (kbps)"),
-    downInput);
-  formRow.append(upLabel, downLabel, write);
+  const fields = element("div", "network-fields");
+  fields.append(
+    networkField("Upload line rate (kbps)", upInput),
+    networkField("Download line rate (kbps)", downInput),
+  );
+  const actions = element("div", "control-row");
+  actions.append(write);
   const details = element("div", "ssid-controls");
-  const note = element("p", "footnote",
-    "Bandwidth (the line rate) is writable here — the tc engine reads it " +
-    "directly. The app categories, mode and per-client limits are consumed " +
-    "by a DPI/cloud component the engine does not read, so they stay " +
-    "read-only. Shaping only runs when the node is the gateway (Router " +
-    "mode); elsewhere the values are stored but inert. The vendor cloud may " +
-    "overwrite the rate on resync, and /etc is RAM, so it resets at reboot.");
-  wrap.replaceChildren(current, chips, formRow, details, note);
+  const note = element("p", "value-line muted",
+    "Traffic shaping only runs in Router mode. The vendor may overwrite these rates on resync, and they reset at reboot.");
+  wrap.replaceChildren(
+    networkGroup("Bandwidth profile", current, chips, fields, actions, note),
+    networkGroup("Shaping diagnostics", details),
+  );
 
   async function refresh() {
     const reply = await queuedActionFetch(
@@ -4343,6 +4343,9 @@ async function refresh() {
     pending = false;
     view.refresh.disabled = false;
     render();
+    if (location.hash === "#extras/firewall") renderFirewallView();
+    if (location.hash === "#extras/port-forward") renderPortForwardView();
+    if (location.hash === "#extras/qos") renderQosView();
   }
 }
 

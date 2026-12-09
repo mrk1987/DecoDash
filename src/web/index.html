@@ -306,42 +306,33 @@
       </section>
     </div>
 
-    <div id="view-extras-firewall" data-view hidden>
+    <div id="view-extras-firewall" class="network-layout" data-view hidden>
       <section class="flat" aria-label="Firewall">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Firewall</h2>
-        </div>
-        <div class="control-row">
-          <label><span class="sr-only">Node</span><select id="firewall-node"></select></label>
+        <div class="control-row network-node">
+          <label class="network-field"><span>Node</span><select id="firewall-node"></select></label>
         </div>
         <p id="firewall-status" class="action-result" role="status" data-state="idle">Pick a node to read its zones and rules.</p>
-        <div id="firewall-panel"></div>
+        <div id="firewall-panel" class="controls"></div>
       </section>
     </div>
 
-    <div id="view-extras-port-forward" data-view hidden>
+    <div id="view-extras-port-forward" class="network-layout" data-view hidden>
       <section class="flat" aria-label="Port forwarding">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Port forwarding</h2>
-        </div>
-        <div class="control-row">
-          <label><span class="sr-only">Node</span><select id="pf-node"></select></label>
+        <div class="control-row network-node">
+          <label class="network-field"><span>Node</span><select id="pf-node"></select></label>
         </div>
         <p id="pf-status" class="action-result" role="status" data-state="idle">Pick a node to read its forwards.</p>
-        <div id="pf-panel"></div>
+        <div id="pf-panel" class="controls"></div>
       </section>
     </div>
 
-    <div id="view-extras-qos" data-view hidden>
+    <div id="view-extras-qos" class="network-layout" data-view hidden>
       <section class="flat" aria-label="QoS">
-        <div class="toolbar">
-          <h2 class="toolbar-title">QoS</h2>
-        </div>
-        <div class="control-row">
-          <label><span class="sr-only">Node</span><select id="qos-node"></select></label>
+        <div class="control-row network-node">
+          <label class="network-field"><span>Node</span><select id="qos-node"></select></label>
         </div>
         <p id="qos-status" class="action-result" role="status" data-state="idle">Pick a node to read its QoS state.</p>
-        <div id="qos-panel"></div>
+        <div id="qos-panel" class="controls"></div>
       </section>
     </div>
 

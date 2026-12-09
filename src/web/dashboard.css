@@ -247,6 +247,15 @@ details.more[open] > summary::after { content: " ▴"; }
 /* Controls (device panels). */
 .controls { display: grid; gap: 12px; }
 .control-group { background: var(--raised); border-radius: 6px; padding: 12px 14px; display: grid; gap: 10px; }
+.network-layout { max-width: 940px; }
+.network-node { margin-bottom: 10px; }
+.network-node .network-field { min-width: min(100%, 190px); }
+.network-layout .action-result { margin-bottom: 10px; }
+.network-group h3 { font-size: 14px; }
+.network-group .measure-label { overflow-wrap: anywhere; }
+.network-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.network-field { display: grid; gap: 4px; min-width: 0; color: var(--text-2); }
+.network-field input, .network-field select { width: 100%; min-width: 0; }
 .control-heading { display: flex; align-items: center; gap: 8px; }
 .control-heading h4 { font-size: 13px; font-weight: 600; }
 .control-row { display: flex; flex-wrap: wrap; gap: 8px; }
