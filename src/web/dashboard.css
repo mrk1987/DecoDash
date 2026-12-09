@@ -270,10 +270,23 @@ details.more[open] > summary::after { content: " ▴"; }
 .ssid-name { font-weight: 500; }
 .ssid-row .measure-label { color: var(--text-3); font-size: 12px; }
 .ssid-row button { margin-left: auto; }
-.wg-panel input[type="number"] { max-width: 90px; }
-.wg-panel input[type="text"] { flex: 1 1 220px; max-width: 360px; }
-.wg-panel label { display: inline-flex; align-items: center; gap: 6px; }
-.wg-config { width: 100%; min-height: 170px; margin-top: 8px; }
+.vpn-layout { max-width: 960px; }
+.vpn-node { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.vpn-field { display: grid; gap: 4px; min-width: 0; color: var(--text-2); }
+.vpn-field input, .vpn-field select { width: 100%; min-width: 0; }
+.vpn-node .vpn-field { min-width: min(100%, 190px); }
+.wg-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.vpn-group { min-width: 0; overflow-wrap: anywhere; }
+.vpn-group h3 { font-size: 14px; }
+.vpn-fields { display: grid; grid-template-columns: minmax(0, 105px) minmax(0, 1fr); gap: 10px; }
+.vpn-editor { display: grid; gap: 8px; }
+.vpn-editor + .vpn-editor { border-top: 1px solid var(--line-strong); padding-top: 10px; }
+.vpn-options { align-items: center; }
+.vpn-layout .action-result { margin-block: 8px; }
+.wg-config { width: 100%; resize: vertical; }
+@media (max-width: 850px) {
+  .wg-panel { grid-template-columns: minmax(0, 1fr); }
+}
 .action-result { min-height: 1.2em; color: var(--text-2); font-size: 12.5px; }
 .action-result:empty { display: none; }
 .action-result[data-state="pending"] { color: var(--warn); }
