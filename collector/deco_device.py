@@ -99,7 +99,7 @@ for band in "2.4 wl22 81" "5 wl02 115" "6 wl11 131"; do
     timeout -t 3 wl -i $2 sta_info $mac 2>/dev/null | sed -n "s/^[[:space:]]*chanspec /CHAN|$1|$mac|/p; s/^[[:space:]]*rate of last tx pkt: /RATE|$1|$mac|/p; s/^[[:space:]]*in network /ONLINE|$1|$mac|/p; s/^[[:space:]]*tx total bytes: /TXBYTES|$1|$mac|/p; s/^[[:space:]]*rx data bytes: /RXBYTES|$1|$mac|/p"
   done
 done
-awk 'NR>1 {print "ARP|"$1","$4}' /proc/net/arp 2>/dev/null
+awk 'NR>1 {print "ARP|"$1","$4}' /proc/net/arp 2>/dev/null || true
 """
 
 
