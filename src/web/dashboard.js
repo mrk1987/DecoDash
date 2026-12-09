@@ -2606,8 +2606,10 @@ function renderOpenvpnServerView() {
     });
   }
   if (!select.value) {
+    ovpnServerNode = "";
+    delete container.dataset.signature;
     container.replaceChildren(element("p", "value-line muted",
-      "No nodes in the inventory yet."));
+      snapshot ? "No nodes in the inventory yet." : "Loading nodes…"));
     return;
   }
   if (select.value === ovpnServerNode && container.childElementCount) {
@@ -2631,13 +2633,8 @@ function rebuildOpenvpnServerPanel(wrap, name, status) {
   disable.type = "button";
   buttons.append(regen, enable, disable);
   const note = element("p", "footnote",
-    "Certificates come from the node's own vendor pipeline (EasyRSA3 via " +
-    "build-ovpn-crt) — generated on the device, never leaving it. /etc is " +
-    "RAM on this firmware: arranged certs are runtime state, with a " +
-    "durable copy in /data/openvpn and a boot-restore hook in v3.4. The " +
-    "vendor init only starts the server on a gateway node (Router mode, " +
-    "main AP role); enabling also adds the deco-openvpn firewall accept " +
-    "rule (inbound UDP). Regenerating takes ~10-30 s.");
+    "The server runs on the main node in Router mode. Regenerating certificates takes about " +
+    "10–30 seconds and invalidates existing client profiles.");
   wrap.replaceChildren(current, buttons, note);
 
   async function refresh() {
@@ -2776,7 +2773,34 @@ function queuedActionFetch(payload, status) {
 
 function wgPanel(name, status) {
   const wrap = element("div", "wg-panel");
-  const summary = element("p", "measure-label", "Status unknown — press Check status.");
+  const summary = element("p", "value-line", "Checking WireGuard status…");
+  summary.setAttribute("role", "status");
+  const blocked = element("p", "value-line muted", "Start the server to manage peers.");
+  const pskOut = element("textarea", "wg-config");
+  pskOut.rows = 2;
+  pskOut.readOnly = true;
+  pskOut.hidden = true;
+  pskOut.setAttribute("aria-label", "Generated preshared key");
+
+  function availability(ready, running) {
+    startButton.disabled = !ready || running;
+    stopButton.hidden = !running;
+    peerRow.hidden = !running;
+    clientRow.hidden = !running;
+    blocked.hidden = running;
+  }
+
+  function field(caption, input) {
+    const fieldLabel = element("label", "vpn-field");
+    fieldLabel.append(element("span", "", caption), input);
+    return fieldLabel;
+  }
+
+  function group(title, ...items) {
+    const section = element("section", "control-group vpn-group");
+    section.append(element("h3", "", title), ...items);
+    return section;
+  }
   const peers = element("div", "ssid-controls");
   peers.hidden = true;
 
@@ -2789,16 +2813,17 @@ function wgPanel(name, status) {
   netInput.setAttribute("aria-label", "tunnel network (CIDR)");
   const keyInput = element("input");
   keyInput.type = "text";
-  keyInput.placeholder = "peer public key (base64, 44 chars)";
+  keyInput.placeholder = "44-character Base64 key";
+  keyInput.spellcheck = false;
   keyInput.setAttribute("aria-label", "peer public key");
   const pskBox = element("input");
   pskBox.type = "checkbox";
   const pskLabel = element("label", "measure-label");
-  pskLabel.append(pskBox, document.createTextNode(" preshared key"));
+  pskLabel.append(pskBox, document.createTextNode(" Generate preshared key"));
   const lanBox = element("input");
   lanBox.type = "checkbox"; lanBox.checked = true;
   const lanLabel = element("label", "measure-label");
-  lanLabel.append(lanBox, document.createTextNode(" allow LAN access"));
+  lanLabel.append(lanBox, document.createTextNode(" Allow access to the LAN"));
   const configOut = element("textarea");
   configOut.className = "wg-config";
   configOut.readOnly = true;
@@ -2815,21 +2840,23 @@ function wgPanel(name, status) {
       summary.textContent = "Status failed: " + (reply.error || "unknown error");
       peers.replaceChildren();
       peers.hidden = true;
+      availability(false, false);
       return;
     }
     const detail = reply.result || {};
     const peerList = detail.peers || [];
-    if (detail.interface !== "up") {
+    const running = detail.interface === "up";
+    availability(Boolean(detail.ready), running);
+    if (!running) {
       summary.textContent = detail.ready
-        ? "Server not running — wireguard is ready on this node."
-        : "WireGuard is not ready on this node (tool, tun device or module missing).";
+        ? "Stopped. This node can start WireGuard."
+        : "Unavailable. This node is missing WireGuard support.";
     } else {
       const rules = detail.rules || {};
       summary.textContent =
         `Running on port ${detail.running_port ?? "?"} — tunnel ${detail.tunnel_net || "?"}, ` +
-        `LAN via ${detail.lan_if || "?"}. Rules: input ${rules.input ? "ok" : "MISSING"}, ` +
-        `forward ${rules.forward ? "ok" : "MISSING"}, nat ${rules.nat ? "ok" : "MISSING"}. ` +
-        "Runtime-only — gone at reboot.";
+        `LAN via ${detail.lan_if || "?"}. Rules: input ${rules.input ? "OK" : "missing"}, ` +
+        `forward ${rules.forward ? "OK" : "missing"}, nat ${rules.nat ? "OK" : "missing"}. `;
     }
     const rows = peerList.map((peer) => {
       const pub = String(peer.public_key || "");
@@ -2853,11 +2880,14 @@ function wgPanel(name, status) {
       return row;
     });
     peers.replaceChildren(...rows);
-    peers.hidden = !rows.length;
+    peers.hidden = !running || !rows.length;
+    blocked.hidden = running && rows.length > 0;
+    blocked.textContent = running ? "No peers yet." : "Start the server to manage peers.";
   }
 
+  const serverFields = element("div", "vpn-fields");
+  serverFields.append(field("Listen port", portInput), field("Tunnel network (CIDR)", netInput));
   const serverRow = element("div", "control-row");
-  serverRow.append(portInput, netInput);
   const checkButton = element("button", "control", "Check status");
   checkButton.type = "button";
   checkButton.addEventListener("click", async () => {
@@ -2881,7 +2911,7 @@ function wgPanel(name, status) {
       tunnel_net: netInput.value || "10.88.0.0/24",
     }, status);
     if (reply.ok) await refreshStatus();
-    startButton.disabled = false;
+    else startButton.disabled = false;
   });
   const stopButton = element("button", "control danger", "Stop server");
   stopButton.type = "button";
@@ -2891,41 +2921,50 @@ function wgPanel(name, status) {
     stopButton.disabled = true;
     const reply = await wgFetch(
       { action: "wg_server", node: name, command: "stop" }, status);
-    if (reply.ok) await refreshStatus();
+    if (reply.ok) {
+      configOut.hidden = noteOut.hidden = pskOut.hidden = true;
+      configOut.value = pskOut.value = "";
+      await refreshStatus();
+    }
     stopButton.disabled = false;
   });
   serverRow.append(checkButton, startButton, stopButton);
 
-  const peerRow = element("div", "control-row");
-  peerRow.append(keyInput, pskLabel);
+  const peerRow = element("div", "vpn-editor");
+  const peerActions = element("div", "control-row vpn-options");
+  peerRow.append(field("Peer public key", keyInput), peerActions, pskOut);
   const addButton = element("button", "control", "Add peer");
   addButton.type = "button";
   addButton.addEventListener("click", async () => {
     const pub = keyInput.value.trim();
     if (!/^[A-Za-z0-9+/]{43}=$/.test(pub)) {
-      summary.textContent =
-        "Peer public key must be base64, 44 characters (e.g. from `wg pubkey`).";
+      status.dataset.state = "error";
+      status.textContent = "Enter a 44-character Base64 public key.";
+      keyInput.focus();
       return;
     }
     if (!window.confirm(`Add peer ${pub.slice(0, 8)}… to the WireGuard server on ${label(name)}?`)) return;
     addButton.disabled = true;
+    pskOut.hidden = true;
+    pskOut.value = "";
     const request = { action: "wg_server", node: name, command: "add_peer", public_key: pub };
     if (pskBox.checked) request.preshared = "generate";
     const reply = await wgFetch(request, status);
     if (reply.ok) {
       if (reply.result?.preshared_key) {
-        summary.textContent =
-          "Peer added. Preshared key (shown once; stored on the device until reboot): " +
-          reply.result.preshared_key;
+        pskOut.value = reply.result.preshared_key;
+        pskOut.hidden = false;
+        status.textContent = "Peer added. Copy the preshared key before leaving this node.";
       }
       await refreshStatus();
     }
     addButton.disabled = false;
   });
-  peerRow.append(addButton);
+  peerActions.append(pskLabel, addButton);
 
-  const clientRow = element("div", "control-row");
-  clientRow.append(lanLabel);
+  const clientRow = element("div", "vpn-editor");
+  const clientActions = element("div", "control-row vpn-options");
+  clientRow.append(clientActions, configOut, noteOut);
   const clientButton = element("button", "control", "Generate client config");
   clientButton.type = "button";
   clientButton.addEventListener("click", async () => {
@@ -2942,12 +2981,18 @@ function wgPanel(name, status) {
       configOut.hidden = false;
       noteOut.textContent = reply.result.client_note || "";
       noteOut.hidden = !reply.result.client_note;
+      await refreshStatus();
     }
     clientButton.disabled = false;
   });
-  clientRow.append(clientButton);
+  clientActions.append(lanLabel, clientButton);
 
-  wrap.append(summary, serverRow, peerRow, peers, clientRow, configOut, noteOut);
+  wrap.append(
+    group("Server", summary, serverFields, serverRow,
+      element("p", "value-line muted", "This server uses the LAN and stops when the node reboots.")),
+    group("Peers and client setup", blocked, peers, peerRow, clientRow),
+  );
+  availability(false, false);
   refreshStatus(); // populate on construction: one status voice, fresh on entry
   return wrap;
 }
@@ -2958,6 +3003,9 @@ function wgNodeNames() {
 
 function fillWgNodeSelect(select) {
   const names = wgNodeNames();
+  if (names.length === select.options.length &&
+      names.every((name, index) => select.options[index].value === name &&
+        select.options[index].textContent === label(name))) return;
   const current = select.value;
   select.replaceChildren(...names.map(name => {
     const option = element("option");
@@ -2984,8 +3032,9 @@ function renderWgServer() {
     });
   }
   if (!select.value) {
+    wgServerNode = "";
     container.replaceChildren(element("p", "value-line muted",
-      "No nodes in the inventory yet."));
+      snapshot ? "No nodes in the inventory yet." : "Loading nodes…"));
     return;
   }
   if (select.value === wgServerNode && container.childElementCount) return;
@@ -4336,6 +4385,7 @@ async function refresh() {
       throw new Error("Unrecognized snapshot");
     }
     snapshot = data;
+    renderVpnRoute(location.hash);
     problem = "";
   } catch {
     problem = "Couldn’t read the latest collector snapshot.";
@@ -4344,6 +4394,13 @@ async function refresh() {
     view.refresh.disabled = false;
     render();
   }
+}
+
+function renderVpnRoute(hash) {
+  if (hash === "#extras/wg-server") renderWgServer();
+  if (hash === "#extras/openvpn-server") renderOpenvpnServerView();
+  if (hash === "#extras/wg-client") renderWgClient();
+  if (hash === "#extras/openvpn-client") renderOpenvpnClientView();
 }
 
 function route() {
@@ -4368,10 +4425,7 @@ function route() {
   if (hash === "#mesh/survey" && snapshot) renderSurvey();
   if (hash === "#mesh/coverage" && typeof renderCoverage === "function") renderCoverage(true);
   if (hash === "#devices/state") refreshActions();
-  if (hash === "#extras/wg-server") renderWgServer();
-  if (hash === "#extras/openvpn-server") renderOpenvpnServerView();
-  if (hash === "#extras/wg-client") renderWgClient();
-  if (hash === "#extras/openvpn-client") renderOpenvpnClientView();
+  renderVpnRoute(hash);
   if (hash === "#extras/dns") renderDns();
   if (hash === "#history/log") renderLog();
   if (hash === "#history/traffic") renderTraffic();
