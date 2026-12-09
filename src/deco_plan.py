@@ -222,14 +222,18 @@ def load_plan(directory):
 
 
 def contained_image_path(directory, name):
+    """Select an existing image by its exact filename in a trusted directory."""
     try:
         directory = Path(directory).resolve()
-        path = (directory / name).resolve()
+        for entry in directory.iterdir():
+            if entry.name == name:
+                path = entry.resolve()
+                if path.parent == directory and path.is_file():
+                    return path
+                break
     except (OSError, RuntimeError) as exc:
         raise PlanError("Image location could not be resolved") from exc
-    if path.parent != directory:
-        raise PlanError("Image must stay in the floor plan directory")
-    return path
+    raise PlanError("Image must stay in the floor plan directory")
 
 
 def image_file(directory, plan, name):
@@ -241,7 +245,7 @@ def image_file(directory, plan, name):
         return None
     try:
         path = contained_image_path(directory, name)
-        if path.is_file() and path.stat().st_size <= MAX_IMAGE_BYTES:
+        if path.stat().st_size <= MAX_IMAGE_BYTES:
             return path, IMAGE_TYPES[Path(name).suffix.lower()]
     except (OSError, PlanError):
         pass
