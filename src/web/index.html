@@ -208,23 +208,20 @@
       <div id="network-nodes" class="node-stack"></div>
     </div>
 
-    <div id="view-wg-server" data-view hidden>
+    <div id="view-wg-server" class="vpn-layout" data-view hidden>
       <section class="flat" aria-label="WireGuard server">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Server on</h2>
-          <label><span class="sr-only">Node</span><select id="wg-server-node"></select></label>
+        <div class="vpn-node">
+          <label class="vpn-field"><span>Server node</span><select id="wg-server-node"></select></label>
         </div>
         <div id="wg-server-panel"></div>
-        <p class="footnote">Runtime-only: the server lives in RAM on the node and is gone at reboot (persistence ships with the v3.4 service). LAN-first: nothing is exposed to the internet.</p>
       </section>
     </div>
 
-    <div id="view-wg-client" data-view hidden>
+    <div id="view-wg-client" class="vpn-layout" data-view hidden>
       <section class="flat" aria-label="WireGuard client config">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Client for</h2>
-          <label><span class="sr-only">Server node</span><select id="wg-client-node"></select></label>
-          <label><input type="checkbox" id="wg-client-lan" checked> allow LAN access</label>
+        <div class="vpn-node">
+          <label class="vpn-field"><span>Server node</span><select id="wg-client-node"></select></label>
+          <label><input type="checkbox" id="wg-client-lan" checked> Allow access to the LAN</label>
           <button type="button" class="control" id="wg-client-generate">Generate client config</button>
         </div>
         <p id="wg-client-status" class="action-result" role="status" data-state="idle">Generate a config, copy it to your phone or laptop, and connect.</p>
@@ -345,31 +342,25 @@
       </section>
     </div>
 
-    <div id="view-extras-openvpn-server" data-view hidden>
+    <div id="view-extras-openvpn-server" class="vpn-layout" data-view hidden>
       <section class="flat" aria-label="OpenVPN server">
-        <div class="toolbar">
-          <h2 class="toolbar-title">OpenVPN Server</h2>
-        </div>
-        <div class="control-row">
-          <label><span class="sr-only">Node</span><select id="ovpn-server-node"></select></label>
+        <div class="vpn-node">
+          <label class="vpn-field"><span>Server node</span><select id="ovpn-server-node"></select></label>
         </div>
         <p id="ovpn-server-status" class="action-result" role="status" data-state="idle">Pick a node to read its OpenVPN state.</p>
-        <div id="ovpn-server-panel"></div>
+        <div id="ovpn-server-panel" class="control-group vpn-group"></div>
       </section>
     </div>
 
-    <div id="view-extras-openvpn-client" data-view hidden>
+    <div id="view-extras-openvpn-client" class="vpn-layout" data-view hidden>
       <section class="flat" aria-label="OpenVPN client config">
-        <div class="toolbar">
-          <h2 class="toolbar-title">OpenVPN Client</h2>
-        </div>
-        <div class="control-row">
-          <label><span class="sr-only">Node</span><select id="ovpn-client-node"></select></label>
+        <div class="vpn-node">
+          <label class="vpn-field"><span>Server node</span><select id="ovpn-client-node"></select></label>
           <button type="button" class="control" id="ovpn-client-generate">Generate config</button>
         </div>
         <p id="ovpn-client-status" class="action-result" role="status" data-state="idle">Generate a config, copy it into an OpenVPN app (e.g. OpenVPN Connect), and connect.</p>
         <textarea id="ovpn-client-config" class="wg-config" readonly rows="12" hidden aria-label="generated client config"></textarea>
-        <p class="footnote">The node's client.conf — a standard .ovpn with the CA, client certificate and key embedded, and the remote address from your DDNS or WAN IP. One shared client certificate (per-client certs are a later version); the private key lives in this file — treat it like a password.</p>
+        <p class="footnote">The profile contains a shared client certificate and private key. Keep it private.</p>
       </section>
     </div>
 
