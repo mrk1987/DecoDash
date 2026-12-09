@@ -182,8 +182,11 @@ def retained_radio_history(database, snapshot):
     for node in history.values():
         for band, samples in node.items():
             if len(samples) > RADIO_POINTS:
-                stride = len(samples) / RADIO_POINTS
-                node[band] = [samples[int(index * stride)] for index in range(RADIO_POINTS)]
+                last_index = len(samples) - 1
+                node[band] = [
+                    samples[index * last_index // (RADIO_POINTS - 1)]
+                    for index in range(RADIO_POINTS)
+                ]
     return history
 
 
