@@ -40,8 +40,8 @@ secret files; the committed examples use documentation-range placeholders only.
 
 ## Reporting
 
-If you find a vulnerability **in this repository**, please open a private
-report to the repository owner rather than a public issue.
+If you find a vulnerability **in DecoDash**, send it to the maintainer
+through [GitHub private vulnerability reporting](https://github.com/mrk1987/DecoDash/security/advisories/new).
 
 For a vulnerability **in the TP-Link Deco firmware itself**, use TP-Link's
 security contact and follow coordinated disclosure. See
