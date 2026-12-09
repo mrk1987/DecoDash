@@ -75,8 +75,8 @@ code. It:
    extras whose service units are already installed.
 
 It never overwrites existing configuration in `/etc/deco-monitor`. At the
-end it prints the URL to open — usually `http://<pi-address>:8766` — and
-the generated password, if one was generated.
+end it prints the URL to open, usually `http://<pi-address>:8766`.
+If it generates a password, it prints it immediately after saving the login.
 
 `sudo sh install.sh --uninstall` removes the units and code and keeps your
 configuration.

@@ -82,13 +82,18 @@ systemd-tmpfiles --create /etc/tmpfiles.d/deco-monitor-view.conf || \
 if [ ! -f "$ETC/nodes.json" ]; then
     printf 'Main Deco node IPv4 address (blank = example config): '
     read -r NODE_IP || NODE_IP=""
-    case "$NODE_IP" in
-        *[!0-9.]* | "")
-            if [ -n "$NODE_IP" ]; then
-                say "  (that does not look like an IPv4 address — using the example config)"
-                NODE_IP=""
-            fi ;;
-    esac
+    if [ -n "$NODE_IP" ] && ! python3 -Es -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+from deco_monitor import ipv4
+try:
+    ipv4(sys.argv[2])
+except ValueError:
+    sys.exit(1)
+' "$LIB" "$NODE_IP"; then
+        say "  (expected a unicast IPv4 address — using the example config)"
+        NODE_IP=""
+    fi
     if [ -n "$NODE_IP" ]; then
         printf '{\n  "nodes": [\n    {"name": "main", "address": "%s", "check": "http"}\n  ]\n}\n' \
             "$NODE_IP" > "$ETC/nodes.json"
@@ -156,7 +161,6 @@ if [ ! -f "$ETC/dashboard-login.json" ]; then
     else
         PASSWORD=$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')
         GENERATED_PASSWORD="$PASSWORD"
-        say "  (non-interactive: generated a dashboard password — shown in the summary)"
     fi
     (
         umask 077
@@ -172,9 +176,12 @@ print(json.dumps(dict(salt=salt.hex(), digest=digest.hex())))' > "$LOGIN_TMP" &&
             mv -f "$LOGIN_TMP" "$ETC/dashboard-login.json"
     ) || die "could not write $ETC/dashboard-login.json"
     say "  wrote $ETC/dashboard-login.json"
+    if [ -n "$GENERATED_PASSWORD" ]; then
+        say "  password:  $GENERATED_PASSWORD  (shown once — store it)"
+    fi
 fi
 
-# --- DNS filter suite (optional; default yes) --------------------------------
+# --- DNS filter suite (optional)              --------------------------------
 package_installed() {
     [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = "installed" ]
 }
@@ -399,9 +406,6 @@ if [ "$BIND_ADDR" = "127.0.0.1" ]; then
     say "  open:      http://127.0.0.1:$PORT (localhost only — see dashboard.env)"
 else
     say "  open:      http://$BIND_ADDR:$PORT from the LAN"
-fi
-if [ -n "$GENERATED_PASSWORD" ]; then
-    say "  password:  $GENERATED_PASSWORD  (shown once — store it)"
 fi
 say ""
 say "Next steps:"
