@@ -83,6 +83,10 @@ the dashboard. `deploy/install_deco_root_key.py` and
 SSH to the PVE host; point them at your own host with `DECO_PVE_HOST` and
 `DECO_CTID`. If you run elsewhere, copy the tool files and units into place
 yourself and enable the timers.
+Both helpers require a trusted entry for the exact host in
+`DECO_PVE_HOST` in the current user's `~/.ssh/known_hosts`. Before using
+them, connect with your regular SSH client and verify the fingerprint
+against the Proxmox host console.
 
 ## Controls
 
