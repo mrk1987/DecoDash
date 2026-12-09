@@ -41,8 +41,8 @@ database server. Measured on a Debian 13 box (2 GiB container):
 
 The whole suite stays under ~60 MB resident; the collector itself is a
 short-lived one-shot. On-disk state is small: the log ring is capped (2000
-lines per source, 7-day prune) and the history database grows with samples
-(roughly a few MB per node per month). A Raspberry Pi 3 (1 GB) is
+lines per source, 7-day prune) and the history database retains the
+latest six hours of samples. A Raspberry Pi 3 (1 GB) is
 comfortable; a Pi 4 or 5 has plenty of headroom. Checking five nodes every
 30 seconds is trivial for any of them.
 
@@ -69,12 +69,14 @@ code. It:
 4. asks for a dashboard password (min 8 chars; non-interactive runs
    generate one and show it once) and writes the PBKDF2 credential to
    `/etc/deco-monitor/dashboard-login.json` (0600);
-5. offers the DNS filter suite and the log collector (both default yes —
-   answer `n` to skip either; both can be added later by re-running).
+5. offers the DNS filter suite and the log collector. On a fresh install,
+   answer `y` to add either. Re-running the installer defaults to
+   refreshing previously installed extras. Unattended runs only refresh
+   extras whose service units are already installed.
 
 It never overwrites existing configuration in `/etc/deco-monitor`. At the
-end it prints the URL to open — usually `http://<pi-address>:8766` — and
-the generated password, if one was generated.
+end it prints the URL to open, usually `http://<pi-address>:8766`.
+If it generates a password, it prints it immediately after saving the login.
 
 `sudo sh install.sh --uninstall` removes the units and code and keeps your
 configuration.
@@ -164,17 +166,11 @@ land under `/var/lib/deco-log` (2000 lines per source, 7-day prune).
 The console's write actions (radio controls, LEDs, WireGuard/OpenVPN
 servers, firewall, port forwarding, schedules, VPN, DHCP reservations) go
 through a separate root-owned service on a Unix socket. The web process
-never holds the device credentials. For a plain-box install, get the
-toolset and optional units from the `the source repository` source repo checkout.
-The public DecoDash mirror also supplies the toolset in `collector/`,
-the rooting guide at `docs/collector.md`, and the units in `deploy/`.
-Those files are absent from this checkout.
+never holds the device credentials. This repository includes the collector
+toolset, the optional systemd units and the [collector guide](collector.md).
 
-1. Copy the collector toolset into `/usr/local/lib/deco-privileged/tools`:
-   `deco_control.py`, `deco_device.py`, `deco_filepush.py`,
-   `deco_privileged.py`, `deco_root.py`, `deco_root_all.py`. In the
-   public decodash repo these are mirrored under `collector/`; in the
-   reverse-engineering source repo they live in `tools/`.
+1. Copy the Python files in `collector/` into
+   `/usr/local/lib/deco-privileged/tools`.
 2. Create `/etc/deco-privileged` (0700) with the credential files
    (0600): `deco_root_key` (SSH private key), `known_hosts.json`,
    `deco.env` (`DECO_EMAIL` / `DECO_PASSWORD` — your TP-Link ID, used to
@@ -183,7 +179,7 @@ Those files are absent from this checkout.
 3. Ensure `/etc/deco-dns` (0755) and `/var/lib/deco-privileged` (0700)
    exist. The control unit needs the DNS directory even with DNS filtering
    disabled. The root-key unit needs the state directory for backups.
-4. Install the source repo units from `deploy/` — `deco-privileged.service/.timer`,
+4. Install the units from `deploy/systemd/` — `deco-privileged.service/.timer`,
    `deco-root-key.service/.timer`, `deco-control.service`. Install
    `python3-paramiko` for SSH, run `systemctl daemon-reload`, then enable
    the timers.
@@ -191,11 +187,12 @@ Those files are absent from this checkout.
 
 The one-time rooting step (installing the SSH key on each node with your
 TP-Link ID password, preserving the vendor key, with a rollback) is
-documented in the source repo's `docs/root-all-decos.md` and the public
-mirror's `docs/collector.md`. Only do this on hardware you own.
+documented in the [collector guide](collector.md). Only do this on
+hardware you own.
 
 For Proxmox containers, `deploy/install_deco_control.py`
-automates control-service setup and creates `/etc/deco-dns`. Its companion
+automates control-service setup. Create `/etc/deco-dns` in the container
+before starting the control service. Its companion
 `deploy/install_deco_root_key.py` creates `/var/lib/deco-privileged/backups`
 and its parent directory.
 
