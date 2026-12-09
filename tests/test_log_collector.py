@@ -1,4 +1,5 @@
 """Tests for the log collector's datagram parser."""
+import json
 import os
 import sys
 
@@ -74,3 +75,29 @@ def test_safe_name():
     assert collector.safe_name("192.0.2.93") == "192.0.2.93"
     assert collector.safe_name("fe80::1") == "fe80::1"
     assert "/" not in collector.safe_name("a/b c")
+
+
+def test_append_record_recovers_count_after_restart(tmp_path, monkeypatch):
+    monkeypatch.setattr(collector, "LOG_DIR", str(tmp_path))
+    monkeypatch.setattr(collector, "MAX_LINES_PER_SOURCE", 4)
+    record = {"src": "192.0.2.5"}
+    counts = {}
+    for number in range(3):
+        collector.append_record({**record, "msg": str(number)}, counts)
+
+    collector.append_record({**record, "msg": "3"}, {})
+    lines = (tmp_path / "192.0.2.5.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(line)["msg"] for line in lines] == ["2", "3"]
+
+
+def test_prune_old_forgets_deleted_sources(tmp_path, monkeypatch):
+    monkeypatch.setattr(collector, "LOG_DIR", str(tmp_path))
+    counts = {}
+    collector.append_record({"src": "192.0.2.5", "msg": "old"}, counts)
+    path = tmp_path / "192.0.2.5.jsonl"
+    os.utime(path, (1, 1))
+
+    collector.prune_old(counts)
+
+    assert not path.exists()
+    assert counts == {}
