@@ -3,4 +3,4 @@
 #
 # Only the privileged collector and its deploy/install scripts need paramiko,
 # for the SSH transport to the Deco nodes and the collector host.
-paramiko>=3.0
+paramiko>=5.1.0
