@@ -201,7 +201,7 @@ def check_host(host, args, known):
         transport, channel, session, hk = connect_password(
             host, args.email, args.password, known, args.tofu, args.insecure, args.timeout)
     except Exception as exc:
-        row["error"] = "password auth failed: %s" % exc
+        row["error"] = "password auth failed: %s" % type(exc).__name__
         return row
     try:
         row["hostkey"] = hk
@@ -243,7 +243,7 @@ def apply_host(host, args, known):
             transport, channel, session, hk = connect_password_repin(host, args, known)
             row["hostkey"] = hk
         except Exception as exc:
-            row["error"] = "password auth failed: %s" % exc
+            row["error"] = "password auth failed: %s" % type(exc).__name__
             return row
 
     try:

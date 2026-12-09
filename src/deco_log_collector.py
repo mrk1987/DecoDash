@@ -15,6 +15,7 @@ age. The dashboard reads the same store through the control service
 (log_feed action); this collector never touches the network beyond the
 listener socket.
 """
+from ipaddress import IPv4Address
 import json
 import os
 import re
@@ -109,13 +110,25 @@ def prune_old():
             continue
 
 
+def listen_address():
+    address = IPv4Address(os.environ.get("DECO_LOG_BIND")
+                          or os.environ.get("DECO_DASHBOARD_BIND") or "127.0.0.1")
+    if address.is_unspecified or address.is_multicast or int(address) == 0xFFFFFFFF:
+        raise ValueError("Syslog needs a specific unicast IPv4 address")
+    return str(address)
+
+
 def main():
+    try:
+        address = listen_address()
+    except ValueError as exc:
+        sys.exit(f"Invalid syslog listen address: {exc}")
     os.makedirs(LOG_DIR, exist_ok=True)
     listener = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    listener.bind(("0.0.0.0", PORT))
+    listener.bind((address, PORT))
     listener.settimeout(5)
-    print("deco-log-collector listening on udp/%d -> %s" % (PORT, LOG_DIR),
+    print(f"deco-log-collector listening on {address}:{PORT}/udp -> {LOG_DIR}",
           flush=True)
     counts = {}
     next_prune = time.time() + PRUNE_INTERVAL

@@ -16,7 +16,7 @@ to configured destinations.
 | 8766 | dashboard web console | bound to the Pi's LAN IP; only the subnet in `DECO_DASHBOARD_NETWORK` is served |
 | 8767 | metrics exporter (optional, off unless installed) | uses its own `DECO_METRICS_BIND`; checks the real TCP peer address against `DECO_METRICS_ALLOW` |
 | 53 | DNS suite (optional) | dnsmasq on the Pi's LAN IP; stubby (the encrypted upstream hop) listens on 127.0.0.1 only |
-| 514/UDP | log collector (optional) | unauthenticated syslog on all IPv4 interfaces (`0.0.0.0`), including the LAN |
+| 514/UDP | log collector (optional) | unauthenticated syslog on the configured dashboard IPv4 address, or a dedicated `DECO_LOG_BIND` address |
 | — | control service | Unix socket (`/run/deco-control/control.sock`, `root:deco-monitor-view`, mode 0660) |
 
 The dashboard process runs as a dynamic user with zero Linux
@@ -26,7 +26,8 @@ reach the devices' credentials.
 
 Members of `deco-monitor-view` can call the control socket directly,
 bypassing dashboard sign-in. Hosts that can reach the UDP listener can
-submit messages to the log store. Listener hardening is a follow-up.
+submit messages to the log store. Restrict UDP 514 to your Deco nodes
+at your host firewall when the listener is enabled.
 
 ## Sign-in
 

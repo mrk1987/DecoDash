@@ -6,6 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 ExecStart=/usr/bin/python3 -Es /usr/local/lib/deco-monitor-ui/deco_log_collector.py
+EnvironmentFile=-/etc/deco-monitor/dashboard.env
 Environment=DECO_LOG_PORT=514
 Environment=DECO_LOG_DIR=/var/lib/deco-log
 StateDirectory=deco-log

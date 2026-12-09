@@ -839,7 +839,8 @@ class Dashboard(BaseHTTPRequestHandler):
                 plan = deco_plan.editable_plan(self.server.floors, editor)
                 if self.path.startswith("/api/plan/background/"):
                     floor = self.background_floor(plan)
-                    path = deco_plan.background_path(editor, floor["id"])
+                    filename = deco_plan.background_path(editor, floor["id"]).name
+                    path = deco_plan.contained_image_path(editor, filename)
                     with path.open("rb") as stream:
                         data = stream.read(deco_plan.MAX_IMAGE_BYTES + 1)
                     content_type = deco_plan.background_type(data)
@@ -864,7 +865,15 @@ class Dashboard(BaseHTTPRequestHandler):
                 return
             path, content_type = found
             # SVG plans are images only: no scripts, even when opened directly.
-            self.respond(200, path.read_bytes(), content_type,
+            try:
+                with path.open("rb") as stream:
+                    data = stream.read(deco_plan.MAX_IMAGE_BYTES + 1)
+                if len(data) > deco_plan.MAX_IMAGE_BYTES:
+                    raise ValueError("Image exceeds size limit")
+            except (OSError, ValueError):
+                self.respond(404, b'{"error":"Unknown image"}')
+                return
+            self.respond(200, data, content_type,
                          headers={"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"})
             return
         self.respond(200, json.dumps({"plan": plan, "placement": placement}).encode())
