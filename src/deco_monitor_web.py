@@ -1059,7 +1059,9 @@ class SignInDashboard(Dashboard):
             response = {"ok": False,
                         "error": "The control service is unavailable: %s" % exc}
         entry["ok"] = bool(response.get("ok"))
-        entry["detail"] = response.get("result") or response.get("error")
+        # VPN results can contain private keys, PSKs and client profiles.
+        if request["action"] not in {"wg_server", "openvpn"}:
+            entry["detail"] = response.get("result") or response.get("error")
         with self.server.action_lock:
             self.server.actions.appendleft(entry)
         self.respond(200 if entry["ok"] else 502, json.dumps(response).encode())
