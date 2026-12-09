@@ -15,6 +15,7 @@ age. The dashboard reads the same store through the control service
 (log_feed action); this collector never touches the network beyond the
 listener socket.
 """
+from collections import deque
 import json
 import os
 import re
@@ -68,6 +69,12 @@ def safe_name(source_ip):
 def append_record(record, counts):
     path = os.path.join(LOG_DIR, safe_name(record["src"]) + ".jsonl")
     fresh = not os.path.exists(path)
+    if path not in counts:
+        if fresh:
+            counts[path] = 0
+        else:
+            with open(path, encoding="utf-8") as handle:
+                counts[path] = sum(1 for _ in handle)
     line = json.dumps(record, ensure_ascii=False)
     with open(path, "a", encoding="utf-8") as handle:
         handle.write(line + "\n")
@@ -81,18 +88,17 @@ def append_record(record, counts):
             os.chmod(path, 0o640)
         except (KeyError, OSError, AttributeError, ImportError):
             pass
-    count = counts.get(path, 0) + 1
+    count = counts[path] + 1
     if count >= MAX_LINES_PER_SOURCE:
         with open(path, encoding="utf-8") as handle:
-            lines = handle.readlines()
-        keep = lines[max(0, len(lines) - MAX_LINES_PER_SOURCE // 2):]
+            keep = deque(handle, maxlen=MAX_LINES_PER_SOURCE // 2)
         with open(path, "w", encoding="utf-8") as handle:
             handle.writelines(keep)
         count = len(keep)
     counts[path] = count
 
 
-def prune_old():
+def prune_old(counts):
     cutoff = time.time() - MAX_AGE_SECONDS
     try:
         names = os.listdir(LOG_DIR)
@@ -105,6 +111,7 @@ def prune_old():
         try:
             if os.stat(path).st_mtime < cutoff:
                 os.unlink(path)
+                counts.pop(path, None)
         except OSError:
             continue
 
@@ -127,7 +134,7 @@ def main():
         if data:
             append_record(parse_datagram(data, addr[0]), counts)
         if time.time() >= next_prune:
-            prune_old()
+            prune_old(counts)
             next_prune = time.time() + PRUNE_INTERVAL
 
 

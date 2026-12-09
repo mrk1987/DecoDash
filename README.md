@@ -20,6 +20,24 @@ spelling so the deployed installation does not need a migration.
 
 *The console running on synthetic demo data — nodes, clients and SSIDs shown are fictional.*
 
+> **Disclaimer:** DecoDash is an unofficial hobbyist project, provided as-is
+> under the [MIT license](LICENSE). Experimental controls can change device
+> settings and interrupt network access. Use them on equipment you own or
+> administer. Read [SECURITY.md](SECURITY.md) and the
+> [trust model](docs/trust-model.md) before enabling privileged access.
+> DecoDash is independent of TP-Link.
+
+## What you can use
+
+| Mode | What you get | What it needs |
+|---|---|---|
+| Stock monitoring | Node reachability and latency, history, recorded topology and coverage planning | A host that can reach the Deco nodes. No device credentials. |
+| Live mesh telemetry | Measured backhaul and radio stats, associated clients and extended device state | Optional read-only collector using root SSH on the Deco nodes. |
+| Experimental controls | Actions such as reboot, radio settings, VPN and firewall management | Separate control service and root access. Availability depends on the model, firmware and mesh role. |
+
+See [tested hardware](SECURITY.md#tested-hardware) and the
+[trust model](docs/trust-model.md) for access and limitations.
+
 ## Run it on a Raspberry Pi
 
 The core stack is Python 3.11+ standard library only — no pip packages,
@@ -40,7 +58,7 @@ Re-run `sudo sh install.sh` after `git pull` to update; the existing
 configuration in `/etc/deco-monitor` is never touched.
 `sudo sh install.sh --uninstall` removes it again.
 
-The installer also offers the **DNS filter suite** (ad-blocking
+On a fresh interactive install you can opt into the **DNS filter suite** (ad-blocking
 resolver + encrypted upstream, managed under Extras > DNS Filter —
 point your router's or Deco's DNS at the Pi to use it; up to two
 upstream resolvers of your choice) and the **log collector** (a UDP
