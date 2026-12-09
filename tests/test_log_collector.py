@@ -3,9 +3,27 @@ import json
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
 import deco_log_collector as collector
+
+
+def test_listen_address_uses_the_management_interface(monkeypatch):
+    monkeypatch.delenv("DECO_LOG_BIND", raising=False)
+    monkeypatch.delenv("DECO_DASHBOARD_BIND", raising=False)
+    assert collector.listen_address() == "127.0.0.1"
+
+    monkeypatch.setenv("DECO_DASHBOARD_BIND", "192.0.2.10")
+    assert collector.listen_address() == "192.0.2.10"
+
+    monkeypatch.setenv("DECO_LOG_BIND", "192.0.2.11")
+    assert collector.listen_address() == "192.0.2.11"
+
+    monkeypatch.setenv("DECO_LOG_BIND", "0.0.0.0")
+    with pytest.raises(ValueError):
+        collector.listen_address()
 
 
 def test_parse_datagram_with_hostname():

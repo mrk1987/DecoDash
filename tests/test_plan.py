@@ -73,6 +73,20 @@ def test_image_is_served_only_when_a_layout_names_it(tmp_path):
     assert deco_plan.image_file(tmp_path, plan, "../plan.png") is None
 
 
+def test_image_link_target_must_stay_in_the_floors_directory(tmp_path):
+    floors = tmp_path / "floors"
+    floors.mkdir()
+    outside = tmp_path / "outside.png"
+    outside.write_bytes(b"synthetic")
+    image = floors / "plan.png"
+    try:
+        image.symlink_to(outside)
+    except OSError as exc:
+        pytest.skip(f"symlinks unavailable: {exc}")
+    plan = write_plan(floors, {"size": [100, 100], "image": "plan.png"})
+    assert deco_plan.image_file(floors, plan, image.name) is None
+
+
 def test_placement_is_validated_against_the_plan():
     plan = deco_plan.load_plan(EXAMPLE)
     clean = deco_plan.validate_placement({

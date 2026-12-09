@@ -221,16 +221,35 @@ def load_plan(directory):
     return {"version": 1, "floors": floors, "layouts": layouts}
 
 
+def contained_image_path(directory, name):
+    """Select an existing image by its exact filename in a trusted directory."""
+    try:
+        directory = Path(directory).resolve()
+        for entry in directory.iterdir():
+            if entry.name == name:
+                path = entry.resolve()
+                if path.parent == directory and path.is_file():
+                    return path
+                break
+    except (OSError, RuntimeError) as exc:
+        raise PlanError("Image location could not be resolved") from exc
+    raise PlanError("Image must stay in the floor plan directory")
+
+
 def image_file(directory, plan, name):
     """Resolve an image a layout refers to; anything else is refused."""
-    if not plan or not isinstance(name, str) or not FILE.fullmatch(name):
+    if (not plan or not isinstance(name, str) or not FILE.fullmatch(name)
+            or Path(name).suffix.lower() not in IMAGE_TYPES):
         return None
     if name not in {layout.get("image") for layout in plan["layouts"].values()}:
         return None
-    path = Path(directory) / name
-    if not path.is_file() or path.stat().st_size > MAX_IMAGE_BYTES:
-        return None
-    return path, IMAGE_TYPES[path.suffix.lower()]
+    try:
+        path = contained_image_path(directory, name)
+        if path.stat().st_size <= MAX_IMAGE_BYTES:
+            return path, IMAGE_TYPES[Path(name).suffix.lower()]
+    except (OSError, PlanError):
+        pass
+    return None
 
 
 def editor_directory(placement_path):

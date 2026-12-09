@@ -139,8 +139,11 @@ free it on the Pi's LAN address or use a separate address.
 
 ## Log collector (History > Log)
 
-The collector listens on UDP :514 (`DECO_LOG_PORT` in
-`deco-log-collector.service` if something else holds it). The nodes push
+The collector listens on UDP port 514 at the configured dashboard IPv4
+address. Installations without a configured bind address use loopback.
+Set `DECO_LOG_BIND` or `DECO_LOG_PORT` in
+`/etc/deco-monitor/dashboard.env` to override the address or port, then
+restart `deco-log-collector.service`. The nodes push
 to it with stock firmware — no flashing:
 
 ```sh
