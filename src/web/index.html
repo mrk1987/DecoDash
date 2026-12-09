@@ -231,76 +231,69 @@
       </section>
     </div>
 
-    <div id="view-dns" data-view hidden>
-      <section class="flat" aria-label="DNS filter status">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Status</h2>
-        </div>
-        <p id="dns-status" class="action-result" role="status" data-state="idle">Loading…</p>
+    <div id="view-dns" class="network-layout controls dns-layout" data-view hidden>
+      <section class="control-group network-group" aria-labelledby="dns-status-title">
+        <h2 id="dns-status-title">Resolver status</h2>
+        <p id="dns-status" class="action-result" role="status" data-state="idle">Checking DNS services…</p>
         <div id="dns-services" class="counters"></div>
       </section>
-      <section class="flat" aria-label="Upstream resolver">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Upstream resolver</h2>
+
+      <div id="dns-settings" class="controls" hidden>
+        <section class="control-group network-group" aria-labelledby="dns-upstream-title">
+          <h2 id="dns-upstream-title">Upstream resolvers</h2>
+          <p id="dns-upstream-current" class="value-line muted"></p>
+          <div class="control-row">
+            <label class="network-field"><span>Connection type</span>
+              <select id="dns-upstream-mode">
+                <option value="dot">Encrypted (DNS over TLS)</option>
+                <option value="plain">Plain DNS</option>
+              </select>
+            </label>
+          </div>
+          <div class="dns-split">
+            <fieldset class="dns-resolver">
+              <legend>Primary</legend>
+              <label class="network-field"><span>Resolver address</span><input type="text" id="dns-upstream-address" placeholder="9.9.9.9"></label>
+              <label class="network-field" id="dns-upstream-auth-label"><span>TLS hostname</span><input type="text" id="dns-upstream-auth" placeholder="dns.quad9.net"></label>
+              <label class="network-field" id="dns-upstream-port-label"><span>TLS port</span><input type="number" id="dns-upstream-port" value="853" min="1" max="65535"></label>
+            </fieldset>
+            <fieldset class="dns-resolver">
+              <legend>Backup (optional)</legend>
+              <label class="network-field"><span>Resolver address</span><input type="text" id="dns-upstream-address2" placeholder="149.112.112.112"></label>
+              <label class="network-field" id="dns-upstream-auth2-label"><span>TLS hostname</span><input type="text" id="dns-upstream-auth2" placeholder="dns.quad9.net"></label>
+              <label class="network-field" id="dns-upstream-port2-label"><span>TLS port</span><input type="number" id="dns-upstream-port2" value="853" min="1" max="65535"></label>
+            </fieldset>
+          </div>
+          <div class="control-row"><button type="button" class="control" id="dns-upstream-apply">Apply upstream settings</button></div>
+          <p class="value-line muted">Applying settings briefly restarts DNS. Encrypted mode needs a TLS hostname for each resolver.</p>
+        </section>
+
+        <div class="dns-split">
+          <section class="control-group network-group" aria-labelledby="dns-lists-title">
+            <h2 id="dns-lists-title">Block lists</h2>
+            <p id="dns-list-count" class="value-line muted"></p>
+            <div id="dns-list-rows" class="ssid-controls"></div>
+            <label class="network-field"><span>List URL</span><input type="text" id="dns-list-url" placeholder="https://example.com/hosts.txt"></label>
+            <div class="control-row"><button type="button" class="control" id="dns-list-add">Fetch list</button></div>
+          </section>
+          <section class="control-group network-group" aria-labelledby="dns-domains-title">
+            <h2 id="dns-domains-title">Manual domains</h2>
+            <p id="dns-block-count" class="value-line muted"></p>
+            <div id="dns-domain-list" class="ssid-controls"></div>
+            <label class="network-field"><span>Domain to block</span><input type="text" id="dns-domain-input" placeholder="ads.example.com"></label>
+            <div class="control-row"><button type="button" class="control" id="dns-domain-add">Block domain</button></div>
+          </section>
         </div>
-        <p id="dns-upstream-current" class="value-line muted"></p>
-        <div class="control-row">
-          <label><span class="sr-only">Mode</span>
-            <select id="dns-upstream-mode">
-              <option value="dot">Encrypted (DoT via stubby)</option>
-              <option value="plain">Plain DNS (direct)</option>
-            </select></label>
-          <label><span class="sr-only">Primary resolver</span><input type="text" id="dns-upstream-address" placeholder="primary resolver: 9.9.9.9"></label>
-          <label id="dns-upstream-auth-label"><span class="sr-only">TLS auth name</span><input type="text" id="dns-upstream-auth" placeholder="TLS hostname: dns.quad9.net"></label>
-          <label id="dns-upstream-port-label"><span class="sr-only">TLS port</span><input type="number" id="dns-upstream-port" value="853" min="1" max="65535"></label>
-        </div>
-        <div class="control-row">
-          <label><span class="sr-only">Backup resolver</span><input type="text" id="dns-upstream-address2" placeholder="backup resolver (optional): 149.112.112.112"></label>
-          <label id="dns-upstream-auth2-label"><span class="sr-only">Backup TLS auth name</span><input type="text" id="dns-upstream-auth2" placeholder="TLS hostname (backup)"></label>
-          <label id="dns-upstream-port2-label"><span class="sr-only">Backup TLS port</span><input type="number" id="dns-upstream-port2" value="853" min="1" max="65535"></label>
-          <button type="button" class="control" id="dns-upstream-apply">Apply upstream</button>
-        </div>
-        <p class="footnote">Where this box forwards queries that aren't blocked — up to two resolvers (primary + backup): stubby round-robins them, plain mode fails over. DoT keeps them encrypted (stubby); plain sends them as-is. DoT needs each resolver's TLS hostname. Examples: Quad9 — 9.9.9.9 / dns.quad9.net; Cloudflare — 1.1.1.1 / cloudflare-dns.com. Applying restarts the resolver stack (brief DNS blip).</p>
-      </section>
-      <section class="flat" aria-label="Block lists">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Block lists</h2>
-          <span id="dns-list-count" class="muted"></span>
-        </div>
-        <div id="dns-list-rows" class="ssid-controls"></div>
-        <div class="control-row">
-          <label><span class="sr-only">List URL</span><input type="text" id="dns-list-url" placeholder="add a block list by URL (hosts or dnsmasq format)"></label>
-          <button type="button" class="control" id="dns-list-add">Fetch list</button>
-        </div>
-      </section>
-      <section class="flat" aria-label="Manual domains">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Manual domains</h2>
-          <span id="dns-block-count" class="muted"></span>
-        </div>
-        <div class="control-row">
-          <label><span class="sr-only">Domain</span><input type="text" id="dns-domain-input" placeholder="add a single domain (e.g. ads.example.com)"></label>
-          <button type="button" class="control" id="dns-domain-add">Block domain</button>
-        </div>
-        <div id="dns-domain-list" class="ssid-controls"></div>
-      </section>
-      <section class="flat" aria-label="Recently blocked">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Recently blocked</h2>
-        </div>
-        <p id="dns-recent" class="value-line muted">Nothing blocked yet.</p>
-      </section>
-      <section class="flat" aria-label="Redirect guide">
-        <div class="toolbar">
-          <h2 class="toolbar-title">Point your network here</h2>
-        </div>
-        <p class="value-line">The resolver runs on THIS box, listening on its LAN address, port 53. To make it filter your network, hand out this box's address as the DNS server:</p>
-        <ul class="value-line">
-          <li><strong>Deco is the gateway:</strong> point the Deco's DNS/DHCP settings (app or web UI) at this box's address.</li>
-          <li><strong>Deco behind a router:</strong> set the router's DHCP DNS to this box's address.</li>
-        </ul>
-        <p class="footnote">Caveat: this box becomes a DNS dependency — if it is down, the network loses resolution. Keep a fallback resolver configured if you can. Upstream is encrypted (DoT); clients never see it. Blocklist changes apply with a dnsmasq restart (a brief DNS blip).</p>
-      </section>
+        <section class="control-group network-group" aria-labelledby="dns-recent-title">
+          <h2 id="dns-recent-title">Recently blocked</h2>
+          <p id="dns-recent" class="value-line muted">Nothing blocked yet.</p>
+        </section>
+        <details class="control-group network-group">
+          <summary>Use DecoDash as your network’s DNS server</summary>
+          <p class="value-line">Set the gateway’s DHCP DNS address to this DecoDash host’s LAN address. If the Deco is your gateway, use its DNS/DHCP settings. Otherwise, use your router’s settings.</p>
+          <p class="value-line muted">Devices using this resolver depend on it for DNS. Set a fallback resolver if your network needs one.</p>
+        </details>
+      </div>
     </div>
 
     <div id="view-extras-firewall" class="network-layout" data-view hidden>

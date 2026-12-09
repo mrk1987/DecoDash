@@ -3098,7 +3098,10 @@ function renderDns() {
     const recent = view["dns-recent"];
     const domains = view["dns-domain-list"];
     const lists = view["dns-list-rows"];
+    document.getElementById("dns-settings").hidden = detail.installed === false;
     if (detail.installed === false) {
+      status.dataset.state = "idle";
+      status.textContent = "DNS filtering is not installed on this host.";
       view["dns-services"].replaceChildren();
       view["dns-block-count"].textContent = "";
       view["dns-list-count"].textContent = "";
@@ -3108,6 +3111,10 @@ function renderDns() {
       return;
     }
     const up = detail.upstream || {};
+    const running = detail.dnsmasq?.active === "active" &&
+      (up.mode !== "dot" || detail.stubby?.active === "active");
+    status.dataset.state = running ? "ok" : "pending";
+    status.textContent = running ? "DNS filtering is running." : "DNS filtering is not running.";
     const upNames = (up.servers || []).map(s => s.address).filter(Boolean).join(", ");
     const chips = [
       `dnsmasq ${detail.dnsmasq?.active ?? "?"}`,
