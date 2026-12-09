@@ -90,7 +90,8 @@ def push(ssh, local_path, container_path):
 
 def main():
     ssh = paramiko.SSHClient()
-    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    ssh.load_system_host_keys()
+    ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
     try:
         ssh.connect(HOST, username=USER, timeout=10)
     except Exception as exc:
